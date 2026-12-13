@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<script>/* Adresses propres : washdesk.fr/dashboard au lieu de washdesk.fr/dashboard.html */
+(function(){try{var p=location.pathname;if(/\.html$/.test(p)){history.replaceState(history.state,'',p.replace(/\/index\.html$/,'/').replace(/\.html$/,'')+location.search+location.hash);}}catch(e){}})();</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com https://assets.calendly.com https://client.crisp.chat https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://assets.calendly.com https://client.crisp.chat; font-src 'self' data: https://fonts.gstatic.com https://client.crisp.chat; img-src 'self' data: blob: https:; media-src 'self' data: https:; connect-src 'self' https: wss:; frame-src https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <style id="wd-anti-frame">html{display:none!important}</style>
 <script>/* Anti-clickjacking : la page refuse d'être affichée dans le cadre d'un autre site */
@@ -1280,6 +1282,10 @@ window.addEventListener('error', function(e){
   <button onclick="openFeatureRequest()" class="sb-footer-btn">
     <i data-lucide="lightbulb" style="width:15px;height:15px;flex-shrink:0;"></i>
     <span data-i18n="sb.suggest">Suggérer une fonction</span>
+  </button>
+  <button onclick="window.location.href='/admin'" id="admin-link-btn" class="sb-footer-btn" style="display:none;">
+    <i data-lucide="shield" style="width:15px;height:15px;flex-shrink:0;"></i>
+    <span>Back-office</span>
   </button>
   <button onclick="openHelp()" class="sb-footer-btn">
     <i data-lucide="help-circle" style="width:15px;height:15px;flex-shrink:0;"></i>
@@ -2820,7 +2826,17 @@ toast('Erreur : '+e.message,true);
 busy(false);
 }
 }
+// Bouton « Back-office » : visible uniquement pour les comptes administrateurs
+// (l'accès réel est vérifié par les règles Firestore et les fonctions serveur)
+const ADMIN_UID='pIcVcaUPvjSSWVphnsf2Sbk3Yms2';
+const ADMIN_EMAILS=['lilian.bulliod.lb@gmail.com','lilian.bulliod@icloud.com','contact@cleancar-lyon.com'];
+function showAdminLink(){
+const u=auth.currentUser;const b=document.getElementById('admin-link-btn');if(!b)return;
+const isAdm=!!u&&(u.uid===ADMIN_UID||(u.emailVerified&&ADMIN_EMAILS.includes((u.email||'').toLowerCase())));
+b.style.display=isAdm?'flex':'none';
+}
 function showPlanBadge(){
+showAdminLink();
 const badge=document.getElementById('plan-badge');
 const sb=document.getElementById('sb');
 if(!badge)return;
@@ -3416,7 +3432,7 @@ return true;
 
 auth.onAuthStateChanged(async(user)=>{
 if(!user){
-window.location.href='index.html';
+window.location.href='/';
 return;
 }
 // Afficher l'écran de chargement
@@ -6572,7 +6588,7 @@ if(document.getElementById('res-masquer-adresse'))document.getElementById('res-m
 selectResMode(config.mode||'fixe');
 // Preview button
 const previewBtn=document.getElementById('res-preview-btn');
-if(previewBtn&&config.slug){previewBtn.href=`reservation.html?slug=${config.slug}`;previewBtn.style.display='flex';}
+if(previewBtn&&config.slug){previewBtn.href=`/reservation?slug=${encodeURIComponent(config.slug)}`;previewBtn.style.display='flex';}
 // Go to first tab
 switchResMainTab('perso');
 setTimeout(()=>{if(typeof lucide!=='undefined')lucide.createIcons();},100);
@@ -6878,9 +6894,9 @@ updateResUrl();
 function updateResUrl(){
 const slug=document.getElementById('res-slug')?.value.trim()||'';
 const uid=auth.currentUser?.uid||'';
-const baseUrl=window.location.origin+window.location.pathname.replace('dashboard.html','');
-// URL par slug si configuré, sinon par uid
-const resUrl=uid?`${baseUrl}reservation.html?uid=${uid}`+(slug?`&slug=${encodeURIComponent(slug)}`:''):null;
+const baseUrl=window.location.origin+'/reservation';
+// Lien court par slug si configuré, sinon par identifiant du compte
+const resUrl=slug?`${baseUrl}?slug=${encodeURIComponent(slug)}`:(uid?`${baseUrl}?uid=${uid}`:null);
 const urlEl=document.getElementById('res-url');
 if(urlEl)urlEl.textContent=resUrl||'(Connectez-vous pour obtenir votre lien)';
 const previewBtn=document.getElementById('res-preview-btn');

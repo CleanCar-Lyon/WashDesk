@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<script>/* Adresses propres : washdesk.fr/dashboard au lieu de washdesk.fr/dashboard.html */
+(function(){try{var p=location.pathname;if(/\.html$/.test(p)){history.replaceState(history.state,'',p.replace(/\/index\.html$/,'/').replace(/\.html$/,'')+location.search+location.hash);}}catch(e){}})();</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com https://assets.calendly.com https://client.crisp.chat https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://assets.calendly.com https://client.crisp.chat; font-src 'self' data: https://fonts.gstatic.com https://client.crisp.chat; img-src 'self' data: blob: https:; media-src 'self' data: https:; connect-src 'self' https: wss:; frame-src https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <style id="wd-anti-frame">html{display:none!important}</style>
 <script>/* Anti-clickjacking : la page refuse d'être affichée dans le cadre d'un autre site */
@@ -2171,7 +2173,7 @@ function showScreen(id){
 if(id==='screen-login'&&typeof auth!=='undefined'&&auth.currentUser){
 userClickedLogin=true;
 auth.currentUser.reload().then(()=>{
-window.location.href='dashboard.html';
+window.location.href='/dashboard';
 }).catch(()=>{
 document.querySelectorAll('.pub-screen').forEach(s=>s.classList.remove('active'));
 const el=document.getElementById(id);
@@ -2342,8 +2344,8 @@ method:'POST',
 headers:{'Content-Type':'application/json','Authorization':'Bearer '+await cred.user.getIdToken()},
 body:JSON.stringify({
 plan:regSelectedPlan,billing:regBilling||'monthly',
-successUrl:appUrl.replace(/[^/]*$/,'')+'dashboard.html?stripe_success=1',
-cancelUrl:appUrl.replace(/[^/]*$/,'')+'dashboard.html?stripe_cancel=1'
+successUrl:window.location.origin+'/dashboard?stripe_success=1',
+cancelUrl:window.location.origin+'/dashboard?stripe_cancel=1'
 })
 });
 const data=await resp.json();
@@ -2572,7 +2574,7 @@ auth.onAuthStateChanged(async(user)=>{
 if(isRegistering)return; // Ne pas interrompre l'inscription en cours
 if(user){
 // Utilisateur déjà connecté (session existante) -> redirection automatique vers le dashboard
-window.location.href='dashboard.html';
+window.location.href='/dashboard';
 }else{
 showScreen('screen-landing');
 }
@@ -4760,7 +4762,7 @@ updateResUrl();
 }
 function updateResUrl(){
 const slug=document.getElementById('res-slug')?.value.trim()||'';
-const base='https://washdesk.fr/reservation.html';
+const base='https://washdesk.fr/reservation';
 const url=slug?base+'?slug='+slug:base+'?uid='+(auth.currentUser?.uid||'');
 const el=document.getElementById('res-url');
 const btn=document.getElementById('res-preview-btn');
@@ -5075,7 +5077,7 @@ if(document.getElementById('res-masquer-adresse'))document.getElementById('res-m
 selectResMode(config.mode||'fixe');
 // Preview button
 const previewBtn=document.getElementById('res-preview-btn');
-if(previewBtn&&config.slug){previewBtn.href=`reservation.html?slug=${config.slug}`;previewBtn.style.display='flex';}
+if(previewBtn&&config.slug){previewBtn.href=`/reservation?slug=${config.slug}`;previewBtn.style.display='flex';}
 // Go to first tab
 switchResMainTab('perso');
 setTimeout(()=>{if(typeof lucide!=='undefined')lucide.createIcons();},100);
@@ -5317,7 +5319,7 @@ const url=`washdesk.fr/reservation/${slug||'mon-entreprise'}`;
 const urlEl=document.getElementById('res-url');
 if(urlEl)urlEl.textContent=slug?`https://${url}`:`washdesk.fr/reservation/[votre-slug]`;
 const previewBtn=document.getElementById('res-preview-btn');
-if(previewBtn&&slug)previewBtn.href=`reservation.html?slug=${slug}`;
+if(previewBtn&&slug)previewBtn.href=`/reservation?slug=${slug}`;
 }
 
 function copyResLink(){
@@ -5792,8 +5794,8 @@ return lines.join('\r\n');
 // Détecter retour depuis Stripe Checkout
 async function checkStripeReturn(){
 const params=new URLSearchParams(window.location.search);
-if(params.get('stripe_success'))window.location.href='dashboard.html?stripe_success=1';
-else if(params.get('stripe_cancel'))window.location.href='dashboard.html?stripe_cancel=1';
+if(params.get('stripe_success'))window.location.href='/dashboard?stripe_success=1';
+else if(params.get('stripe_cancel'))window.location.href='/dashboard?stripe_cancel=1';
 }
 
 // ═══════════════════════════════════════

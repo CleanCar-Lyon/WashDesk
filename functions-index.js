@@ -71,7 +71,7 @@ function safeUrl(url, fallbackPath) {
     const u = new URL(url);
     if (ALLOWED_ORIGINS.includes(u.origin)) return u.toString();
   } catch (e) { /* URL invalide */ }
-  return "https://washdesk.fr/" + (fallbackPath || "dashboard.html");
+  return "https://washdesk.fr/" + (fallbackPath || "dashboard");
 }
 function addParams(url, params) {
   const u = new URL(url);
@@ -447,7 +447,7 @@ exports.createConnectPayment = onRequest({secrets: ["STRIPE_SECRET"], cors: CORS
   const formule = (cfg.formules || []).find((f) => String(f.id) === String(d.formuleId));
   const amount = Math.round(Number(formule?.prixTTC) * 100);
   if (!formule || !Number.isFinite(amount) || amount < 100 || amount > 1000000) throw new HttpError(400, "Prix de la prestation invalide");
-  const base = safeUrl(returnUrl, "reservation.html");
+  const base = safeUrl(returnUrl, "reservation");
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     payment_method_types: ["card"],
@@ -762,7 +762,7 @@ const DEFAULT_TEMPLATES = {
 4️⃣ Créez votre première prestation
 </span>
 </div>
-<a href="https://washdesk.fr/dashboard.html" class="btn">Accéder à mon espace WashDesk →</a>
+<a href="https://washdesk.fr/dashboard" class="btn">Accéder à mon espace WashDesk →</a>
 <p class="text" style="margin-top:16px;font-size:.82rem;">Une question ? Répondez directement à cet email 😊</p>`
   },
   subscription: {
@@ -778,7 +778,7 @@ const DEFAULT_TEMPLATES = {
 <strong>Inclus :</strong> {fonctionnalites}
 </span>
 </div>
-<a href="https://washdesk.fr/dashboard.html" class="btn">Accéder à mon espace →</a>
+<a href="https://washdesk.fr/dashboard" class="btn">Accéder à mon espace →</a>
 <p class="text" style="margin-top:16px;font-size:.82rem;">Pour gérer votre abonnement, rendez-vous dans <strong>Mon abonnement → Gérer mon abonnement</strong>.</p>`
   },
   expiration_7: {
@@ -786,14 +786,14 @@ const DEFAULT_TEMPLATES = {
     body: `<div class="title">⏰ Votre abonnement expire dans 7 jours</div>
 <p class="text">Bonjour {prenom}, votre abonnement <strong>{plan}</strong> expire le <strong>{date_expiration}</strong>.</p>
 <p class="text">Pour continuer à profiter de toutes vos fonctionnalités sans interruption, renouvelez votre abonnement dès maintenant.</p>
-<a href="https://washdesk.fr/dashboard.html" class="btn">Renouveler mon abonnement →</a>
+<a href="https://washdesk.fr/dashboard" class="btn">Renouveler mon abonnement →</a>
 <p class="text" style="margin-top:16px;font-size:.82rem;">Sans renouvellement, votre compte passera en plan Gratuit le {date_expiration}. Vos données seront conservées.</p>`
   },
   expiration_1: {
     subject: "🚨 Dernier jour — votre abonnement WashDesk expire demain",
     body: `<div class="title">🚨 Dernière chance — votre abonnement expire demain !</div>
 <p class="text">Bonjour {prenom}, c'est le dernier jour ! Votre abonnement <strong>{plan}</strong> expire demain le <strong>{date_expiration}</strong>.</p>
-<a href="https://washdesk.fr/dashboard.html" class="btn">Renouveler maintenant →</a>`
+<a href="https://washdesk.fr/dashboard" class="btn">Renouveler maintenant →</a>`
   },
   cancellation: {
     subject: "Résiliation de votre abonnement WashDesk",
@@ -807,7 +807,7 @@ const DEFAULT_TEMPLATES = {
 ⚠️ Les fonctionnalités Pro ne sont plus accessibles
 </span>
 </div>
-<a href="https://washdesk.fr/dashboard.html" class="btn">Réactiver mon abonnement →</a>
+<a href="https://washdesk.fr/dashboard" class="btn">Réactiver mon abonnement →</a>
 <p class="text" style="margin-top:16px;font-size:.82rem;">Votre avis nous aide à améliorer WashDesk. Écrivez-nous à <a href="mailto:contact@washdesk.fr" style="color:#13203D;">contact@washdesk.fr</a> 🙏</p>`
   }
 };

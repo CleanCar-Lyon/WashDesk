@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /dashboard.html
-Disallow: /reservation.html
+Disallow: /dashboard
+Disallow: /reservation
+Disallow: /admin
 
 Sitemap: https://washdesk.fr/sitemap.xml

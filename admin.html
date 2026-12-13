@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<script>/* Adresses propres : washdesk.fr/dashboard au lieu de washdesk.fr/dashboard.html */
+(function(){try{var p=location.pathname;if(/\.html$/.test(p)){history.replaceState(history.state,'',p.replace(/\/index\.html$/,'/').replace(/\.html$/,'')+location.search+location.hash);}}catch(e){}})();</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://assets.calendly.com https://client.crisp.chat; font-src 'self' data: https://fonts.gstatic.com https://client.crisp.chat; img-src 'self' data: blob: https:; media-src 'self' data: https:; connect-src 'self' https: wss:; frame-src https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <style id="wd-anti-frame">html{display:none!important}</style>
 <script>/* Anti-clickjacking : la page refuse d'être affichée dans le cadre d'un autre site */
@@ -255,6 +257,7 @@ body.light #tpl-wysiwyg{border-color:var(--border);}
 <div class="sb-bottom">
 <div class="sb-user" id="sb-user-email"></div>
 <button class="sb-btn" onclick="toggleTheme()" id="theme-btn"><span class="ico">🌙</span><span id="theme-label">Mode clair</span></button>
+<button class="sb-btn btn-ghost" style="width:100%;margin-bottom:6px;" onclick="window.location.href='/dashboard'"><span class="ico">🧽</span>Mon dashboard</button>
 <button class="sb-btn btn-ghost" style="width:100%" onclick="doAdminLogout()"><span class="ico">🚪</span>Déconnexion</button>
 </div>
 </div>
@@ -844,21 +847,34 @@ ${isPaid?`<button class="btn btn-red" onclick="quickDeactivate('${esc(u.uid)}')"
 }).join('');
 }
 
+// ─── Changement de plan par l'admin ───
+// Un accès donné à la main est traité comme un « accès offert » (billing: code) :
+// il expire tout seul à sa date (tâche quotidienne), et l'app l'affiche comme tel.
+function hasActiveStripeSub(u){return !!u&&!!u.stripeSubscriptionId&&['active','trialing','past_due','canceling'].includes(u.subscriptionStatus);}
+async function adminSetPlan(uid,plan,expiresAt,extra){
+const u=allUsers.find(x=>x.uid===uid);
+if(hasActiveStripeSub(u)&&!confirm(`⚠️ Ce client a un abonnement Stripe en cours (${u.plan}, ${u.subscriptionStatus}).\n\nModifier son plan ici ne change PAS son prélèvement : il continuera d'être facturé, et Stripe remettra son plan au prochain renouvellement.\nPour un vrai changement, modifie ou résilie l'abonnement dans Stripe.\n\nForcer quand même le plan ici ?`))return false;
+const upd={plan,expiresAt:expiresAt||null,pendingPlan:null,updatedAt:new Date().toISOString(),planData:firebase.firestore.FieldValue.delete(),...(extra||{})};
+if(!hasActiveStripeSub(u)){
+if(plan==='starter'){upd.billing='free';upd.codeUsed=null;upd.subscriptionStatus=null;}
+else{upd.billing='code';upd.codeUsed='ADMIN';upd.subscriptionStatus='active';}
+}
+await db.collection('users_profiles').doc(uid).update(upd);
+if(u){Object.assign(u,upd);delete u.planData;}
+return true;
+}
 async function quickActivate(uid){
 const expiry=new Date();expiry.setMonth(expiry.getMonth()+1);
-await db.collection('users_profiles').doc(uid).update({plan:'pro',expiresAt:expiry.toISOString(),updatedAt:new Date().toISOString()});
-const u=allUsers.find(x=>x.uid===uid);if(u){u.plan='pro';u.expiresAt=expiry.toISOString();}
+if(!await adminSetPlan(uid,'pro',expiry.toISOString()))return;
 filterUsers();toast('✓ Plan Pro activé (1 mois) !','ok');
 }
 async function giftProAccess(uid){
-await db.collection('users_profiles').doc(uid).update({plan:'proplus',expiresAt:null,gift:true,updatedAt:new Date().toISOString()});
-const u=allUsers.find(x=>x.uid===uid);if(u){u.plan='proplus';u.expiresAt=null;}
+if(!await adminSetPlan(uid,'proplus',null,{gift:true}))return;
 filterUsers();toast('🎁 Accès Pro+ offert (illimité) !','ok');
 }
 async function quickDeactivate(uid){
 if(!confirm('Désactiver le plan payant ?'))return;
-await db.collection('users_profiles').doc(uid).update({plan:'starter',expiresAt:null,gift:false,updatedAt:new Date().toISOString()});
-const u=allUsers.find(x=>x.uid===uid);if(u){u.plan='starter';u.expiresAt=null;}
+if(!await adminSetPlan(uid,'starter',null,{gift:false}))return;
 filterUsers();toast('Plan désactivé','ok');
 }
 
@@ -899,9 +915,14 @@ if(!currentModalUid)return;
 const plan=document.getElementById('mu-plan').value;
 const expiry=document.getElementById('mu-expiry').value;
 const notes=document.getElementById('mu-notes').value;
-await db.collection('users_profiles').doc(currentModalUid).update({plan,expiresAt:expiry?new Date(expiry).toISOString():null,notes,updatedAt:new Date().toISOString()});
 const u=allUsers.find(x=>x.uid===currentModalUid);
-if(u){u.plan=plan;u.expiresAt=expiry?new Date(expiry).toISOString():null;u.notes=notes;}
+const expIso=expiry?new Date(expiry+'T23:59:59').toISOString():null;
+if(u&&(u.plan!==plan||(u.expiresAt?u.expiresAt.split('T')[0]:'')!==expiry)){
+if(!await adminSetPlan(currentModalUid,plan,expIso,{notes}))return;
+}else{
+await db.collection('users_profiles').doc(currentModalUid).update({notes,updatedAt:new Date().toISOString()});
+if(u)u.notes=notes;
+}
 closeModal();filterUsers();toast('✓ Utilisateur mis à jour','ok');
 }
 async function deleteUser(){
@@ -1238,7 +1259,7 @@ function tplInsertLink(){
 function tplInsertBtn(){
   const text=prompt("Texte du bouton :","Accéder à mon espace →");
   if(!text)return;
-  const url=prompt("URL :","https://washdesk.fr/dashboard.html");
+  const url=prompt("URL :","https://washdesk.fr/dashboard");
   if(!url)return;
   document.getElementById('tpl-wysiwyg').focus();
   document.execCommand('insertHTML',false,`<br><a href="${url}" style="display:inline-block;background:#13203D;color:#ffffff;text-decoration:none;padding:13px 28px;border-radius:10px;font-weight:700;font-size:.92rem;margin:8px 0;">${text}</a><br>`);
@@ -1298,8 +1319,8 @@ function previewTpl(){
     date_aujourdhui:new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),
     fonctionnalites:"Illimité · Agenda · Statistiques · Comptabilité",
     nb_clients:"24", nb_prestations:"87", nb_factures:"52",
-    lien_dashboard:"https://washdesk.fr/dashboard.html",
-    lien_abonnement:"https://washdesk.fr/dashboard.html",
+    lien_dashboard:"https://washdesk.fr/dashboard",
+    lien_abonnement:"https://washdesk.fr/dashboard",
     code_acces:"WASH-ABCD-1234",
     nom_entreprise_washdesk:"WashDesk",
     expiration:"<strong>Valide jusqu'au :</strong> 15 août 2026<br>"
