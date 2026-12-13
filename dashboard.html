@@ -2,6 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com https://assets.calendly.com https://client.crisp.chat https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://assets.calendly.com https://client.crisp.chat; font-src 'self' data: https://fonts.gstatic.com https://client.crisp.chat; img-src 'self' data: blob: https:; media-src 'self' data: https:; connect-src 'self' https: wss:; frame-src https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<style id="wd-anti-frame">html{display:none!important}</style>
+<script>/* Anti-clickjacking : la page refuse d'être affichée dans le cadre d'un autre site */
+if(window.self===window.top){var wdaf=document.getElementById('wd-anti-frame');if(wdaf)wdaf.parentNode.removeChild(wdaf);}else{try{window.top.location=window.self.location.href;}catch(e){}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WashDesk — Tableau de bord</title>
 <!-- PWA -->
@@ -14,12 +18,12 @@
 <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="Le logiciel de gestion tout-en-un pour les pros du lavage auto">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js" integrity="sha384-G436+Z2nlA8+PNoeRvWdxKbvOf8E/y+lYxqht2iBwNHTQDV5CJr3+AGVj8fGZi5t" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js" integrity="sha384-cVMg8E3QFwTvGCDuK+ET4PD341jF3W8nO1auiXfuZNQkzbUUiBGLsIQUE+b1mxws" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -214,7 +218,30 @@ body.light-mode .sb-logo .logo-text span{color:var(--brand-dark);}
 .sb-group-btn{color:var(--text2);}
 .sb-group-items button{padding-left:20px;font-size:.84rem;}
 .plan-lock{margin-left:auto;font-size:.65rem;opacity:.5;}
+/* Cadenas sidebar selon le plan */
+/* Starter : tout bloqué sauf base */
+.is-starter [data-p="agenda"] .plan-lock,
+.is-starter [data-p="rdv"] .plan-lock,
+.is-starter [data-p="analytics"] .plan-lock,
+.is-starter [data-p="compte"] .plan-lock,
+.is-starter [data-p="previsionnel"] .plan-lock,
+.is-starter [data-p="marketing"] .plan-lock,
+.is-starter [data-p="masques-mail"] .plan-lock,
+.is-starter [data-p="ma-reservation"] .plan-lock{display:inline-flex;}
+/* Basic : agenda débloqué, reste bloqué */
+.is-basic [data-p="agenda"] .plan-lock,
+.is-basic [data-p="rdv"] .plan-lock{display:none;}
+.is-basic [data-p="analytics"] .plan-lock,
+.is-basic [data-p="compte"] .plan-lock,
+.is-basic [data-p="previsionnel"] .plan-lock,
+.is-basic [data-p="marketing"] .plan-lock,
+.is-basic [data-p="masques-mail"] .plan-lock,
+.is-basic [data-p="ma-reservation"] .plan-lock{display:inline-flex;}
+/* Pro : tout débloqué sauf réservation */
 .is-pro .plan-lock{display:none;}
+.is-pro [data-p="ma-reservation"] .plan-lock{display:inline-flex;}
+/* Pro+ : tout débloqué */
+.is-proplus .plan-lock{display:none;}
 /* Lucide icons */
 .sb-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .sb-icon svg{width:14px;height:14px;stroke-width:2;}
@@ -832,14 +859,337 @@ html{font-size:13px;}
 .sync-done{background:var(--green);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:8px;font-weight:500;}
 @media(max-width:800px){.sync-bar{left:0;}}
 @media(max-width:768px){.ld-nav-links{display:none;}.ld-feat-grid{grid-template-columns:1fr;}.ld-price-grid{grid-template-columns:1fr;}.ld-mock-stats{grid-template-columns:repeat(2,1fr);}.plan-grid{grid-template-columns:1fr;}.ld-footer{flex-direction:column;text-align:center;}}
+
+.lang-opt{display:flex;align-items:center;gap:8px;width:100%;padding:8px 14px;background:none;border:none;color:var(--text2);font-family:inherit;font-size:.8rem;cursor:pointer;transition:background .15s;text-align:left;}
+.lang-opt:hover{background:var(--bg3);}
+.lang-opt.active{color:var(--text);font-weight:600;background:var(--primaryLight);}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
 <link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
 <script src="https://assets.calendly.com/assets/external/widget.js" type="text/javascript" async></script>
 <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="c15dcde5-dc59-4ae8-b31e-0619852162c5";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-2B0W18LBNE"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-2B0W18LBNE');</script>
+<script>
+// ═══════════════════════════════════════
+// WASHDESK — SYSTÈME MULTILINGUE i18n
+// ═══════════════════════════════════════
+const LANGS={
+  fr:{flag:'🇫🇷',label:'Français',dir:'ltr'},
+  en:{flag:'🇺🇸',label:'English',dir:'ltr'},
+  es:{flag:'🇪🇸',label:'Español',dir:'ltr'},
+  it:{flag:'🇮🇹',label:'Italiano',dir:'ltr'},
+  de:{flag:'🇩🇪',label:'Deutsch',dir:'ltr'},
+  pt:{flag:'🇧🇷',label:'Português',dir:'ltr'},
+  ar:{flag:'🇸🇦',label:'العربية',dir:'rtl'},
+  zh:{flag:'🇨🇳',label:'中文',dir:'ltr'},
+};
+
+const I18N={
+// ── SIDEBAR ──
+'sb.accueil':        {fr:'Accueil',en:'Home',es:'Inicio',it:'Home',de:'Startseite',pt:'Início',ar:'الرئيسية',zh:'首页'},
+'sb.clients':        {fr:'Clients',en:'Clients',es:'Clientes',it:'Clienti',de:'Kunden',pt:'Clientes',ar:'العملاء',zh:'客户'},
+'sb.prestations':    {fr:'Prestations',en:'Services',es:'Servicios',it:'Servizi',de:'Leistungen',pt:'Serviços',ar:'الخدمات',zh:'服务'},
+'sb.devis':          {fr:'Devis',en:'Quotes',es:'Presupuestos',it:'Preventivi',de:'Angebote',pt:'Orçamentos',ar:'العروض',zh:'报价'},
+'sb.factures':       {fr:'Factures',en:'Invoices',es:'Facturas',it:'Fatture',de:'Rechnungen',pt:'Faturas',ar:'الفواتير',zh:'发票'},
+'sb.formules':       {fr:'Formules',en:'Packages',es:'Paquetes',it:'Pacchetti',de:'Pakete',pt:'Pacotes',ar:'الباقات',zh:'套餐'},
+'sb.agenda':         {fr:'Agenda',en:'Calendar',es:'Agenda',it:'Agenda',de:'Kalender',pt:'Agenda',ar:'الأجندة',zh:'日历'},
+'sb.rdv':            {fr:'Rendez-vous',en:'Appointments',es:'Citas',it:'Appuntamenti',de:'Termine',pt:'Compromissos',ar:'المواعيد',zh:'预约'},
+'sb.analytics':      {fr:'Analyse CA',en:'Revenue Analytics',es:'Análisis de ingresos',it:'Analisi ricavi',de:'Umsatzanalyse',pt:'Análise de receita',ar:'تحليل الإيرادات',zh:'收入分析'},
+'sb.compte':         {fr:'Solde Compte',en:'Account Balance',es:'Saldo cuenta',it:'Saldo conto',de:'Kontostand',pt:'Saldo da conta',ar:'رصيد الحساب',zh:'账户余额'},
+'sb.previsionnel':   {fr:'Prévisionnel',en:'Forecast',es:'Previsión',it:'Previsionale',de:'Prognose',pt:'Previsional',ar:'التوقعات',zh:'预测'},
+'sb.marketing':      {fr:'Campagnes',en:'Campaigns',es:'Campañas',it:'Campagne',de:'Kampagnen',pt:'Campanhas',ar:'الحملات',zh:'营销活动'},
+'sb.masques':        {fr:'Masques mail',en:'Email templates',es:'Plantillas email',it:'Modelli email',de:'E-Mail-Vorlagen',pt:'Modelos de email',ar:'قوالب البريد',zh:'邮件模板'},
+'sb.reservation':    {fr:'Page réservation',en:'Booking page',es:'Página de reservas',it:'Pagina prenotazioni',de:'Buchungsseite',pt:'Página de reservas',ar:'صفحة الحجز',zh:'预约页面'},
+'sb.entreprise':     {fr:'Mon entreprise',en:'My company',es:'Mi empresa',it:'La mia azienda',de:'Mein Unternehmen',pt:'Minha empresa',ar:'شركتي',zh:'我的公司'},
+'sb.g_commercial':   {fr:'Commercial',en:'Sales',es:'Comercial',it:'Commerciale',de:'Vertrieb',pt:'Comercial',ar:'المبيعات',zh:'销售'},
+'sb.fiches':         {fr:'Fiches clients',en:'Client records',es:'Fichas de clientes',it:'Schede clienti',de:'Kundenkartei',pt:'Fichas de clientes',ar:'ملفات العملاء',zh:'客户档案'},
+'sb.mes_formules':   {fr:'Mes formules',en:'My packages',es:'Mis paquetes',it:'I miei pacchetti',de:'Meine Pakete',pt:'Meus pacotes',ar:'باقاتي',zh:'我的套餐'},
+'sb.g_planning':     {fr:'Planning',en:'Scheduling',es:'Planificación',it:'Pianificazione',de:'Planung',pt:'Planejamento',ar:'التخطيط',zh:'排程'},
+'sb.g_compta':       {fr:'Comptabilité',en:'Accounting',es:'Contabilidad',it:'Contabilità',de:'Buchhaltung',pt:'Contabilidade',ar:'المحاسبة',zh:'财务'},
+'sb.g_marketing':    {fr:'Marketing',en:'Marketing',es:'Marketing',it:'Marketing',de:'Marketing',pt:'Marketing',ar:'التسويق',zh:'营销'},
+'sb.g_params':       {fr:'Paramètres',en:'Settings',es:'Ajustes',it:'Impostazioni',de:'Einstellungen',pt:'Configurações',ar:'الإعدادات',zh:'设置'},
+'sb.abonnement':     {fr:'Mon abonnement',en:'My subscription',es:'Mi suscripción',it:'Il mio abbonamento',de:'Mein Abonnement',pt:'Minha assinatura',ar:'اشتراكي',zh:'我的订阅'},
+'sb.export':         {fr:'Exporter JSON',en:'Export JSON',es:'Exportar JSON',it:'Esporta JSON',de:'JSON exportieren',pt:'Exportar JSON',ar:'تصدير JSON',zh:'导出 JSON'},
+'sb.import':         {fr:'Importer JSON',en:'Import JSON',es:'Importar JSON',it:'Importa JSON',de:'JSON importieren',pt:'Importar JSON',ar:'استيراد JSON',zh:'导入 JSON'},
+'sb.suggest':        {fr:'Suggérer une fonction',en:'Suggest a feature',es:'Sugerir una función',it:'Suggerisci una funzione',de:'Funktion vorschlagen',pt:'Sugerir um recurso',ar:'اقتراح ميزة',zh:'建议新功能'},
+'sb.help':           {fr:'Aide',en:'Help',es:'Ayuda',it:'Aiuto',de:'Hilfe',pt:'Ajuda',ar:'مساعدة',zh:'帮助'},
+'sb.theme_light':    {fr:'Mode clair',en:'Light mode',es:'Modo claro',it:'Modalità chiara',de:'Heller Modus',pt:'Modo claro',ar:'الوضع الفاتح',zh:'浅色模式'},
+'sb.theme_dark':     {fr:'Mode sombre',en:'Dark mode',es:'Modo oscuro',it:'Modalità scura',de:'Dunkler Modus',pt:'Modo escuro',ar:'الوضع الداكن',zh:'深色模式'},
+'sb.admin':          {fr:'Administration',en:'Administration',es:'Administración',it:'Amministrazione',de:'Verwaltung',pt:'Administração',ar:'الإدارة',zh:'管理'},
+
+// ── ACCUEIL ──
+'home.welcome':      {fr:'Tableau de bord',en:'Dashboard',es:'Panel de control',it:'Pannello di controllo',de:'Dashboard',pt:'Painel de controle',ar:'لوحة التحكم',zh:'仪表板'},
+'home.ca_month':     {fr:'CA ce mois',en:'Revenue this month',es:'Ingresos este mes',it:'Ricavi questo mese',de:'Umsatz diesen Monat',pt:'Receita este mês',ar:'الإيرادات هذا الشهر',zh:'本月营收'},
+'home.clients':      {fr:'Clients actifs',en:'Active clients',es:'Clientes activos',it:'Clienti attivi',de:'Aktive Kunden',pt:'Clientes ativos',ar:'العملاء النشطون',zh:'活跃客户'},
+'home.prestations':  {fr:'Prestations',en:'Services',es:'Servicios',it:'Servizi',de:'Leistungen',pt:'Serviços',ar:'الخدمات',zh:'服务'},
+'home.solde':        {fr:'Solde compte',en:'Account balance',es:'Saldo cuenta',it:'Saldo conto',de:'Kontostand',pt:'Saldo da conta',ar:'رصيد الحساب',zh:'账户余额'},
+'home.recent':       {fr:'Dernières prestations',en:'Recent services',es:'Últimos servicios',it:'Ultimi servizi',de:'Letzte Leistungen',pt:'Últimos serviços',ar:'أحدث الخدمات',zh:'最近服务'},
+'home.quick':        {fr:'Actions rapides',en:'Quick actions',es:'Acciones rápidas',it:'Azioni rapide',de:'Schnellaktionen',pt:'Ações rápidas',ar:'إجراءات سريعة',zh:'快速操作'},
+'home.no_presta':    {fr:'Aucune prestation ce mois',en:'No services this month',es:'Sin servicios este mes',it:'Nessun servizio questo mese',de:'Keine Leistungen diesen Monat',pt:'Nenhum serviço este mês',ar:'لا خدمات هذا الشهر',zh:'本月无服务'},
+
+// ── BOUTONS GÉNÉRAUX ──
+'btn.save':          {fr:'Enregistrer',en:'Save',es:'Guardar',it:'Salva',de:'Speichern',pt:'Salvar',ar:'حفظ',zh:'保存'},
+'btn.cancel':        {fr:'Annuler',en:'Cancel',es:'Cancelar',it:'Annulla',de:'Abbrechen',pt:'Cancelar',ar:'إلغاء',zh:'取消'},
+'btn.delete':        {fr:'Supprimer',en:'Delete',es:'Eliminar',it:'Elimina',de:'Löschen',pt:'Excluir',ar:'حذف',zh:'删除'},
+'btn.edit':          {fr:'Modifier',en:'Edit',es:'Editar',it:'Modifica',de:'Bearbeiten',pt:'Editar',ar:'تعديل',zh:'编辑'},
+'btn.add':           {fr:'Ajouter',en:'Add',es:'Añadir',it:'Aggiungi',de:'Hinzufügen',pt:'Adicionar',ar:'إضافة',zh:'添加'},
+'btn.close':         {fr:'Fermer',en:'Close',es:'Cerrar',it:'Chiudi',de:'Schließen',pt:'Fechar',ar:'إغلاق',zh:'关闭'},
+'btn.confirm':       {fr:'Confirmer',en:'Confirm',es:'Confirmar',it:'Conferma',de:'Bestätigen',pt:'Confirmar',ar:'تأكيد',zh:'确认'},
+'btn.send':          {fr:'Envoyer',en:'Send',es:'Enviar',it:'Invia',de:'Senden',pt:'Enviar',ar:'إرسال',zh:'发送'},
+'btn.download':      {fr:'Télécharger',en:'Download',es:'Descargar',it:'Scarica',de:'Herunterladen',pt:'Baixar',ar:'تحميل',zh:'下载'},
+'btn.print':         {fr:'Imprimer',en:'Print',es:'Imprimir',it:'Stampa',de:'Drucken',pt:'Imprimir',ar:'طباعة',zh:'打印'},
+'btn.new_presta':    {fr:'+ Nouvelle prestation',en:'+ New service',es:'+ Nuevo servicio',it:'+ Nuovo servizio',de:'+ Neue Leistung',pt:'+ Novo serviço',ar:'+ خدمة جديدة',zh:'+ 新服务'},
+'btn.new_client':    {fr:'+ Créer un client',en:'+ Create client',es:'+ Crear cliente',it:'+ Crea cliente',de:'+ Kunde erstellen',pt:'+ Criar cliente',ar:'+ إنشاء عميل',zh:'+ 创建客户'},
+'btn.new_devis':     {fr:'+ Nouveau devis',en:'+ New quote',es:'+ Nuevo presupuesto',it:'+ Nuovo preventivo',de:'+ Neues Angebot',pt:'+ Novo orçamento',ar:'+ عرض جديد',zh:'+ 新报价'},
+'btn.new_facture':   {fr:'+ Nouvelle facture',en:'+ New invoice',es:'+ Nueva factura',it:'+ Nuova fattura',de:'+ Neue Rechnung',pt:'+ Nova fatura',ar:'+ فاتورة جديدة',zh:'+ 新发票'},
+'btn.new_formule':   {fr:'+ Nouvelle formule',en:'+ New package',es:'+ Nuevo paquete',it:'+ Nuovo pacchetto',de:'+ Neues Paket',pt:'+ Novo pacote',ar:'+ باقة جديدة',zh:'+ 新套餐'},
+'btn.logout':        {fr:'Déconnexion',en:'Log out',es:'Cerrar sesión',it:'Esci',de:'Abmelden',pt:'Sair',ar:'تسجيل الخروج',zh:'退出登录'},
+'btn.generate_pdf':  {fr:'Générer PDF',en:'Generate PDF',es:'Generar PDF',it:'Genera PDF',de:'PDF erstellen',pt:'Gerar PDF',ar:'إنشاء PDF',zh:'生成PDF'},
+'btn.mark_paid':     {fr:'Marquer réglée',en:'Mark as paid',es:'Marcar como pagada',it:'Segna come pagata',de:'Als bezahlt markieren',pt:'Marcar como pago',ar:'تعيين كمدفوع',zh:'标记为已付'},
+'btn.send_email':    {fr:'Envoyer par email',en:'Send by email',es:'Enviar por email',it:'Invia per email',de:'Per E-Mail senden',pt:'Enviar por email',ar:'إرسال بالبريد',zh:'发送邮件'},
+
+// ── CLIENTS ──
+'clients.title':     {fr:'Clients',en:'Clients',es:'Clientes',it:'Clienti',de:'Kunden',pt:'Clientes',ar:'العملاء',zh:'客户'},
+'clients.search':    {fr:'Rechercher un client...',en:'Search clients...',es:'Buscar cliente...',it:'Cerca cliente...',de:'Kunden suchen...',pt:'Pesquisar cliente...',ar:'البحث عن عميل...',zh:'搜索客户...'},
+'clients.name':      {fr:'Nom',en:'Name',es:'Nombre',it:'Nome',de:'Name',pt:'Nome',ar:'الاسم',zh:'姓名'},
+'clients.phone':     {fr:'Téléphone',en:'Phone',es:'Teléfono',it:'Telefono',de:'Telefon',pt:'Telefone',ar:'الهاتف',zh:'电话'},
+'clients.email':     {fr:'Email',en:'Email',es:'Email',it:'Email',de:'E-Mail',pt:'Email',ar:'البريد الإلكتروني',zh:'电子邮件'},
+'clients.type':      {fr:'Type',en:'Type',es:'Tipo',it:'Tipo',de:'Typ',pt:'Tipo',ar:'النوع',zh:'类型'},
+'clients.nb_presta': {fr:'Prestations',en:'Services',es:'Servicios',it:'Servizi',de:'Leistungen',pt:'Serviços',ar:'الخدمات',zh:'服务'},
+'clients.ca':        {fr:'CA total',en:'Total revenue',es:'Ingresos totales',it:'Ricavi totali',de:'Gesamtumsatz',pt:'Receita total',ar:'إجمالي الإيرادات',zh:'总收入'},
+'clients.actions':   {fr:'Actions',en:'Actions',es:'Acciones',it:'Azioni',de:'Aktionen',pt:'Ações',ar:'الإجراءات',zh:'操作'},
+'clients.none':      {fr:'Aucun client',en:'No clients',es:'Sin clientes',it:'Nessun cliente',de:'Keine Kunden',pt:'Sem clientes',ar:'لا عملاء',zh:'无客户'},
+'clients.pro':       {fr:'Professionnel',en:'Professional',es:'Profesional',it:'Professionista',de:'Gewerblich',pt:'Profissional',ar:'مهني',zh:'专业'},
+'clients.perso':     {fr:'Particulier',en:'Individual',es:'Particular',it:'Privato',de:'Privat',pt:'Particular',ar:'خاص',zh:'个人'},
+'clients.company':   {fr:'Entreprise',en:'Company',es:'Empresa',it:'Azienda',de:'Unternehmen',pt:'Empresa',ar:'الشركة',zh:'公司'},
+'clients.address':   {fr:'Adresse',en:'Address',es:'Dirección',it:'Indirizzo',de:'Adresse',pt:'Endereço',ar:'العنوان',zh:'地址'},
+'clients.notes':     {fr:'Notes',en:'Notes',es:'Notas',it:'Note',de:'Notizen',pt:'Notas',ar:'ملاحظات',zh:'备注'},
+
+// ── PRESTATIONS ──
+'presta.title':      {fr:'Prestations',en:'Services',es:'Servicios',it:'Servizi',de:'Leistungen',pt:'Serviços',ar:'الخدمات',zh:'服务'},
+'presta.date':       {fr:'Date',en:'Date',es:'Fecha',it:'Data',de:'Datum',pt:'Data',ar:'التاريخ',zh:'日期'},
+'presta.time':       {fr:'Heure',en:'Time',es:'Hora',it:'Ora',de:'Uhrzeit',pt:'Hora',ar:'الوقت',zh:'时间'},
+'presta.client':     {fr:'Client',en:'Client',es:'Cliente',it:'Cliente',de:'Kunde',pt:'Cliente',ar:'العميل',zh:'客户'},
+'presta.vehicle':    {fr:'Véhicule',en:'Vehicle',es:'Vehículo',it:'Veicolo',de:'Fahrzeug',pt:'Veículo',ar:'المركبة',zh:'车辆'},
+'presta.service':    {fr:'Prestation',en:'Service',es:'Servicio',it:'Servizio',de:'Leistung',pt:'Serviço',ar:'الخدمة',zh:'服务'},
+'presta.source':     {fr:'Source',en:'Source',es:'Fuente',it:'Fonte',de:'Quelle',pt:'Fonte',ar:'المصدر',zh:'来源'},
+'presta.price':      {fr:'Prix',en:'Price',es:'Precio',it:'Prezzo',de:'Preis',pt:'Preço',ar:'السعر',zh:'价格'},
+'presta.payment':    {fr:'Paiement',en:'Payment',es:'Pago',it:'Pagamento',de:'Zahlung',pt:'Pagamento',ar:'الدفع',zh:'付款'},
+'presta.paid':       {fr:'Réglé',en:'Paid',es:'Pagado',it:'Pagato',de:'Bezahlt',pt:'Pago',ar:'مدفوع',zh:'已付'},
+'presta.unpaid':     {fr:'Non réglé',en:'Unpaid',es:'No pagado',it:'Non pagato',de:'Unbezahlt',pt:'Não pago',ar:'غير مدفوع',zh:'未付'},
+'presta.pending':    {fr:'En attente',en:'Pending',es:'Pendiente',it:'In attesa',de:'Ausstehend',pt:'Pendente',ar:'في الانتظار',zh:'待处理'},
+'presta.all_types':  {fr:'Tous types',en:'All types',es:'Todos los tipos',it:'Tutti i tipi',de:'Alle Typen',pt:'Todos os tipos',ar:'كل الأنواع',zh:'所有类型'},
+'presta.all_months': {fr:'Tous les mois',en:'All months',es:'Todos los meses',it:'Tutti i mesi',de:'Alle Monate',pt:'Todos os meses',ar:'كل الأشهر',zh:'所有月份'},
+'presta.columns':    {fr:'Colonnes',en:'Columns',es:'Columnas',it:'Colonne',de:'Spalten',pt:'Colunas',ar:'الأعمدة',zh:'列'},
+'presta.ca_filter':  {fr:'CA filtré',en:'Filtered revenue',es:'Ingresos filtrados',it:'Ricavi filtrati',de:'Gefilterter Umsatz',pt:'Receita filtrada',ar:'الإيرادات المفلترة',zh:'筛选收入'},
+
+// ── DEVIS ──
+'devis.title':       {fr:'Devis',en:'Quotes',es:'Presupuestos',it:'Preventivi',de:'Angebote',pt:'Orçamentos',ar:'العروض',zh:'报价'},
+'devis.number':      {fr:'N° Devis',en:'Quote No.',es:'N° Presupuesto',it:'N° Preventivo',de:'Angebots-Nr.',pt:'N° Orçamento',ar:'رقم العرض',zh:'报价编号'},
+'devis.amount':      {fr:'Montant TTC',en:'Total incl. tax',es:'Total con IVA',it:'Totale IVA incl.',de:'Betrag inkl. MwSt.',pt:'Total c/ impostos',ar:'الإجمالي شامل الضريبة',zh:'含税总额'},
+'devis.status':      {fr:'Statut',en:'Status',es:'Estado',it:'Stato',de:'Status',pt:'Status',ar:'الحالة',zh:'状态'},
+'devis.pending':     {fr:'En attente',en:'Pending',es:'Pendiente',it:'In attesa',de:'Ausstehend',pt:'Pendente',ar:'في الانتظار',zh:'待处理'},
+'devis.accepted':    {fr:'Accepté',en:'Accepted',es:'Aceptado',it:'Accettato',de:'Akzeptiert',pt:'Aceito',ar:'مقبول',zh:'已接受'},
+'devis.refused':     {fr:'Refusé',en:'Refused',es:'Rechazado',it:'Rifiutato',de:'Abgelehnt',pt:'Recusado',ar:'مرفوض',zh:'已拒绝'},
+'devis.convert':     {fr:'Convertir en facture',en:'Convert to invoice',es:'Convertir a factura',it:'Converti in fattura',de:'In Rechnung umwandeln',pt:'Converter em fatura',ar:'تحويل إلى فاتورة',zh:'转换为发票'},
+'devis.validity':    {fr:'Validité (jours)',en:'Validity (days)',es:'Validez (días)',it:'Validità (giorni)',de:'Gültigkeit (Tage)',pt:'Validade (dias)',ar:'الصلاحية (أيام)',zh:'有效期（天）'},
+'devis.object':      {fr:'Objet',en:'Subject',es:'Asunto',it:'Oggetto',de:'Betreff',pt:'Assunto',ar:'الموضوع',zh:'主题'},
+
+// ── FACTURES ──
+'factures.title':    {fr:'Factures',en:'Invoices',es:'Facturas',it:'Fatture',de:'Rechnungen',pt:'Faturas',ar:'الفواتير',zh:'发票'},
+'factures.number':   {fr:'N° Facture',en:'Invoice No.',es:'N° Factura',it:'N° Fattura',de:'Rechnungs-Nr.',pt:'N° Fatura',ar:'رقم الفاتورة',zh:'发票编号'},
+'factures.paid':     {fr:'Réglée',en:'Paid',es:'Pagada',it:'Pagata',de:'Bezahlt',pt:'Paga',ar:'مدفوعة',zh:'已付'},
+'factures.unpaid':   {fr:'Non réglée',en:'Unpaid',es:'No pagada',it:'Non pagata',de:'Unbezahlt',pt:'Não paga',ar:'غير مدفوعة',zh:'未付'},
+'factures.overdue':  {fr:'En retard',en:'Overdue',es:'Vencida',it:'Scaduta',de:'Überfällig',pt:'Vencida',ar:'متأخرة',zh:'逾期'},
+'factures.payment':  {fr:'Mode de règlement',en:'Payment method',es:'Modo de pago',it:'Modalità di pagamento',de:'Zahlungsart',pt:'Forma de pagamento',ar:'طريقة الدفع',zh:'付款方式'},
+
+// ── FORMULES ──
+'formules.title':    {fr:'Formules',en:'Packages',es:'Paquetes',it:'Pacchetti',de:'Pakete',pt:'Pacotes',ar:'الباقات',zh:'套餐'},
+'formules.name':     {fr:'Nom de la formule',en:'Package name',es:'Nombre del paquete',it:'Nome del pacchetto',de:'Paketname',pt:'Nome do pacote',ar:'اسم الباقة',zh:'套餐名称'},
+'formules.price':    {fr:'Prix TTC (€)',en:'Price incl. tax (€)',es:'Precio IVA inc. (€)',it:'Prezzo IVA inc. (€)',de:'Preis inkl. MwSt. (€)',pt:'Preço c/ impostos (€)',ar:'السعر شامل الضريبة (€)',zh:'含税价格 (€)'},
+'formules.duration': {fr:'Durée (min)',en:'Duration (min)',es:'Duración (min)',it:'Durata (min)',de:'Dauer (min)',pt:'Duração (min)',ar:'المدة (دقيقة)',zh:'时长（分钟）'},
+'formules.desc':     {fr:'Description',en:'Description',es:'Descripción',it:'Descrizione',de:'Beschreibung',pt:'Descrição',ar:'الوصف',zh:'描述'},
+'formules.category': {fr:'Catégorie véhicule',en:'Vehicle category',es:'Categoría de vehículo',it:'Categoria veicolo',de:'Fahrzeugkategorie',pt:'Categoria de veículo',ar:'فئة المركبة',zh:'车辆类别'},
+'formules.options':  {fr:'Options',en:'Options',es:'Opciones',it:'Opzioni',de:'Optionen',pt:'Opções',ar:'الخيارات',zh:'选项'},
+
+// ── AGENDA ──
+'agenda.title':      {fr:'Agenda',en:'Calendar',es:'Agenda',it:'Agenda',de:'Kalender',pt:'Agenda',ar:'الأجندة',zh:'日历'},
+'agenda.today':      {fr:'Aujourd\'hui',en:'Today',es:'Hoy',it:'Oggi',de:'Heute',pt:'Hoje',ar:'اليوم',zh:'今天'},
+'agenda.week':       {fr:'Semaine',en:'Week',es:'Semana',it:'Settimana',de:'Woche',pt:'Semana',ar:'الأسبوع',zh:'周'},
+'agenda.month':      {fr:'Mois',en:'Month',es:'Mes',it:'Mese',de:'Monat',pt:'Mês',ar:'الشهر',zh:'月'},
+'agenda.no_event':   {fr:'Aucun événement',en:'No events',es:'Sin eventos',it:'Nessun evento',de:'Keine Ereignisse',pt:'Sem eventos',ar:'لا أحداث',zh:'无事件'},
+'agenda.indispo':    {fr:'Indisponible',en:'Unavailable',es:'No disponible',it:'Non disponibile',de:'Nicht verfügbar',pt:'Indisponível',ar:'غير متاح',zh:'不可用'},
+
+// ── ENTREPRISE ──
+'entreprise.title':  {fr:'Mon entreprise',en:'My company',es:'Mi empresa',it:'La mia azienda',de:'Mein Unternehmen',pt:'Minha empresa',ar:'شركتي',zh:'我的公司'},
+'entreprise.name':   {fr:'Nom de l\'entreprise',en:'Company name',es:'Nombre de empresa',it:'Nome azienda',de:'Firmenname',pt:'Nome da empresa',ar:'اسم الشركة',zh:'公司名称'},
+'entreprise.manager':{fr:'Nom du gérant',en:'Manager name',es:'Nombre del gerente',it:'Nome del titolare',de:'Name des Inhabers',pt:'Nome do gerente',ar:'اسم المدير',zh:'经理姓名'},
+'entreprise.phone':  {fr:'Téléphone',en:'Phone',es:'Teléfono',it:'Telefono',de:'Telefon',pt:'Telefone',ar:'الهاتف',zh:'电话'},
+'entreprise.email':  {fr:'Email',en:'Email',es:'Email',it:'Email',de:'E-Mail',pt:'Email',ar:'البريد الإلكتروني',zh:'电子邮件'},
+'entreprise.address':{fr:'Adresse complète',en:'Full address',es:'Dirección completa',it:'Indirizzo completo',de:'Vollständige Adresse',pt:'Endereço completo',ar:'العنوان الكامل',zh:'完整地址'},
+'entreprise.siren':  {fr:'SIREN / Numéro entreprise',en:'Company registration no.',es:'N° de registro',it:'Codice fiscale / P.IVA',de:'Handelsregisternummer',pt:'CNPJ / NIF',ar:'رقم السجل التجاري',zh:'企业注册号'},
+'entreprise.tva':    {fr:'N° TVA intracommunautaire',en:'VAT number',es:'N° IVA intracomunitario',it:'Partita IVA',de:'USt-IdNr.',pt:'NIF / N° IVA',ar:'رقم الضريبة',zh:'增值税号'},
+'entreprise.iban':   {fr:'IBAN',en:'IBAN',es:'IBAN',it:'IBAN',de:'IBAN',pt:'IBAN',ar:'IBAN',zh:'IBAN'},
+'entreprise.bic':    {fr:'BIC',en:'BIC',es:'BIC',it:'BIC',de:'BIC',pt:'BIC',ar:'BIC',zh:'BIC'},
+'entreprise.logo':   {fr:'Logo de l\'entreprise',en:'Company logo',es:'Logo de empresa',it:'Logo aziendale',de:'Firmenlogo',pt:'Logo da empresa',ar:'شعار الشركة',zh:'公司标志'},
+'entreprise.save':   {fr:'Enregistrer les informations',en:'Save information',es:'Guardar información',it:'Salva informazioni',de:'Informationen speichern',pt:'Salvar informações',ar:'حفظ المعلومات',zh:'保存信息'},
+
+// ── ANALYTICS ──
+'analytics.title':   {fr:'Analyse CA',en:'Revenue analytics',es:'Análisis de ingresos',it:'Analisi ricavi',de:'Umsatzanalyse',pt:'Análise de receita',ar:'تحليل الإيرادات',zh:'收入分析'},
+'analytics.period':  {fr:'Période',en:'Period',es:'Período',it:'Periodo',de:'Zeitraum',pt:'Período',ar:'الفترة',zh:'时间段'},
+'analytics.year':    {fr:'Année',en:'Year',es:'Año',it:'Anno',de:'Jahr',pt:'Ano',ar:'السنة',zh:'年'},
+'analytics.month2':  {fr:'Mois',en:'Month',es:'Mes',it:'Mese',de:'Monat',pt:'Mês',ar:'الشهر',zh:'月'},
+'analytics.ca':      {fr:'Chiffre d\'affaires',en:'Revenue',es:'Ingresos',it:'Ricavi',de:'Umsatz',pt:'Receita',ar:'الإيرادات',zh:'营业额'},
+'analytics.avg':     {fr:'Panier moyen',en:'Average basket',es:'Ticket promedio',it:'Scontrino medio',de:'Durchschnittsbon',pt:'Ticket médio',ar:'متوسط السلة',zh:'平均客单价'},
+'analytics.best':    {fr:'Meilleure formule',en:'Best package',es:'Mejor paquete',it:'Miglior pacchetto',de:'Bestes Paket',pt:'Melhor pacote',ar:'أفضل باقة',zh:'最佳套餐'},
+
+// ── COMPTE / COMPTA ──
+'compte.title':      {fr:'Solde compte',en:'Account balance',es:'Saldo cuenta',it:'Saldo conto',de:'Kontostand',pt:'Saldo da conta',ar:'رصيد الحساب',zh:'账户余额'},
+'compte.income':     {fr:'Recettes',en:'Income',es:'Ingresos',it:'Entrate',de:'Einnahmen',pt:'Receitas',ar:'الإيرادات',zh:'收入'},
+'compte.expense':    {fr:'Dépenses',en:'Expenses',es:'Gastos',it:'Uscite',de:'Ausgaben',pt:'Despesas',ar:'المصروفات',zh:'支出'},
+'compte.balance':    {fr:'Solde',en:'Balance',es:'Saldo',it:'Saldo',de:'Saldo',pt:'Saldo',ar:'الرصيد',zh:'余额'},
+'compte.add_op':     {fr:'+ Opération',en:'+ Operation',es:'+ Operación',it:'+ Operazione',de:'+ Buchung',pt:'+ Operação',ar:'+ عملية',zh:'+ 操作'},
+
+// ── MARKETING ──
+'marketing.title':   {fr:'Campagnes',en:'Campaigns',es:'Campañas',it:'Campagne',de:'Kampagnen',pt:'Campanhas',ar:'الحملات',zh:'营销活动'},
+'marketing.email':   {fr:'Email',en:'Email',es:'Email',it:'Email',de:'E-Mail',pt:'Email',ar:'البريد الإلكتروني',zh:'电子邮件'},
+'marketing.sms':     {fr:'SMS',en:'SMS',es:'SMS',it:'SMS',de:'SMS',pt:'SMS',ar:'رسالة نصية',zh:'短信'},
+'marketing.send_all':{fr:'Envoyer à tous',en:'Send to all',es:'Enviar a todos',it:'Invia a tutti',de:'An alle senden',pt:'Enviar para todos',ar:'إرسال للجميع',zh:'发送给所有人'},
+'marketing.subject': {fr:'Sujet',en:'Subject',es:'Asunto',it:'Oggetto',de:'Betreff',pt:'Assunto',ar:'الموضوع',zh:'主题'},
+'marketing.message': {fr:'Message',en:'Message',es:'Mensaje',it:'Messaggio',de:'Nachricht',pt:'Mensagem',ar:'الرسالة',zh:'消息'},
+
+// ── RÉSERVATION ──
+'res.title':         {fr:'Page de réservation',en:'Booking page',es:'Página de reservas',it:'Pagina prenotazioni',de:'Buchungsseite',pt:'Página de reservas',ar:'صفحة الحجز',zh:'预约页面'},
+'res.activate':      {fr:'Activer la page de réservation',en:'Activate booking page',es:'Activar página de reservas',it:'Attiva pagina prenotazioni',de:'Buchungsseite aktivieren',pt:'Ativar página de reservas',ar:'تفعيل صفحة الحجز',zh:'激活预约页面'},
+'res.url':           {fr:'Votre lien de réservation',en:'Your booking link',es:'Tu enlace de reservas',it:'Il tuo link di prenotazione',de:'Ihr Buchungslink',pt:'Seu link de reservas',ar:'رابط الحجز الخاص بك',zh:'您的预约链接'},
+'res.preview':       {fr:'Prévisualiser',en:'Preview',es:'Vista previa',it:'Anteprima',de:'Vorschau',pt:'Pré-visualizar',ar:'معاينة',zh:'预览'},
+'res.mode':          {fr:'Mode de lavage',en:'Wash mode',es:'Modo de lavado',it:'Modalità lavaggio',de:'Waschmodus',pt:'Modo de lavagem',ar:'نمط الغسيل',zh:'洗车模式'},
+'res.radius':        {fr:'Rayon d\'intervention (km)',en:'Service radius (km)',es:'Radio de intervención (km)',it:'Raggio di intervento (km)',de:'Einsatzradius (km)',pt:'Raio de atuação (km)',ar:'نطاق الخدمة (كم)',zh:'服务半径（公里）'},
+'res.packages':      {fr:'Formules proposées',en:'Available packages',es:'Paquetes disponibles',it:'Pacchetti disponibili',de:'Verfügbare Pakete',pt:'Pacotes disponíveis',ar:'الباقات المتاحة',zh:'可用套餐'},
+
+// ── PLAN / ABONNEMENT ──
+'plan.title':        {fr:'Mon abonnement',en:'My subscription',es:'Mi suscripción',it:'Il mio abbonamento',de:'Mein Abonnement',pt:'Minha assinatura',ar:'اشتراكي',zh:'我的订阅'},
+'plan.current':      {fr:'Plan actuel',en:'Current plan',es:'Plan actual',it:'Piano attuale',de:'Aktueller Plan',pt:'Plano atual',ar:'الخطة الحالية',zh:'当前套餐'},
+'plan.upgrade':      {fr:'Choisir un plan',en:'Choose a plan',es:'Elegir un plan',it:'Scegli un piano',de:'Plan wählen',pt:'Escolher um plano',ar:'اختيار خطة',zh:'选择套餐'},
+'plan.manage':       {fr:'Gérer mon abonnement',en:'Manage subscription',es:'Gestionar suscripción',it:'Gestisci abbonamento',de:'Abonnement verwalten',pt:'Gerenciar assinatura',ar:'إدارة الاشتراك',zh:'管理订阅'},
+'plan.expires':      {fr:'Expire le',en:'Expires on',es:'Vence el',it:'Scade il',de:'Läuft ab am',pt:'Expira em',ar:'تنتهي في',zh:'到期日'},
+'plan.free':         {fr:'Gratuit',en:'Free',es:'Gratis',it:'Gratuito',de:'Kostenlos',pt:'Grátis',ar:'مجاني',zh:'免费'},
+
+// ── MODALS ──
+'modal.confirm_delete':{fr:'Êtes-vous sûr de vouloir supprimer cet élément ?',en:'Are you sure you want to delete this item?',es:'¿Estás seguro de eliminar este elemento?',it:'Sei sicuro di voler eliminare questo elemento?',de:'Sind Sie sicher, dass Sie dieses Element löschen möchten?',pt:'Tem certeza de que deseja excluir este item?',ar:'هل أنت متأكد من الحذف؟',zh:'您确定要删除此项目吗？'},
+'modal.confirm_title':{fr:'Confirmation',en:'Confirmation',es:'Confirmación',it:'Conferma',de:'Bestätigung',pt:'Confirmação',ar:'تأكيد',zh:'确认'},
+
+// ── TOASTS ──
+'toast.saved':       {fr:'Enregistré ✓',en:'Saved ✓',es:'Guardado ✓',it:'Salvato ✓',de:'Gespeichert ✓',pt:'Salvo ✓',ar:'تم الحفظ ✓',zh:'已保存 ✓'},
+'toast.deleted':     {fr:'Supprimé ✓',en:'Deleted ✓',es:'Eliminado ✓',it:'Eliminato ✓',de:'Gelöscht ✓',pt:'Excluído ✓',ar:'تم الحذف ✓',zh:'已删除 ✓'},
+'toast.error':       {fr:'Une erreur est survenue',en:'An error occurred',es:'Ha ocurrido un error',it:'Si è verificato un errore',de:'Ein Fehler ist aufgetreten',pt:'Ocorreu um erro',ar:'حدث خطأ',zh:'发生错误'},
+'toast.presta_add':  {fr:'Prestation ajoutée ✓',en:'Service added ✓',es:'Servicio añadido ✓',it:'Servizio aggiunto ✓',de:'Leistung hinzugefügt ✓',pt:'Serviço adicionado ✓',ar:'تمت إضافة الخدمة ✓',zh:'服务已添加 ✓'},
+'toast.presta_edit': {fr:'Prestation modifiée ✓',en:'Service updated ✓',es:'Servicio actualizado ✓',it:'Servizio aggiornato ✓',de:'Leistung aktualisiert ✓',pt:'Serviço atualizado ✓',ar:'تم تحديث الخدمة ✓',zh:'服务已更新 ✓'},
+'toast.client_add':  {fr:'Client ajouté ✓',en:'Client added ✓',es:'Cliente añadido ✓',it:'Cliente aggiunto ✓',de:'Kunde hinzugefügt ✓',pt:'Cliente adicionado ✓',ar:'تمت إضافة العميل ✓',zh:'客户已添加 ✓'},
+'toast.client_edit': {fr:'Client modifié ✓',en:'Client updated ✓',es:'Cliente actualizado ✓',it:'Cliente aggiornato ✓',de:'Kunde aktualisiert ✓',pt:'Cliente atualizado ✓',ar:'تم تحديث العميل ✓',zh:'客户已更新 ✓'},
+'toast.company_saved':{fr:'Informations entreprise enregistrées ✓',en:'Company information saved ✓',es:'Información de empresa guardada ✓',it:'Informazioni azienda salvate ✓',de:'Unternehmensinformationen gespeichert ✓',pt:'Informações da empresa salvas ✓',ar:'تم حفظ معلومات الشركة ✓',zh:'公司信息已保存 ✓'},
+'toast.pdf_error':   {fr:'Erreur génération PDF',en:'PDF generation error',es:'Error generando PDF',it:'Errore generazione PDF',de:'PDF-Generierungsfehler',pt:'Erro ao gerar PDF',ar:'خطأ في إنشاء PDF',zh:'PDF生成错误'},
+
+// ── DIVERS ──
+'misc.search':       {fr:'Rechercher...',en:'Search...',es:'Buscar...',it:'Cerca...',de:'Suchen...',pt:'Pesquisar...',ar:'البحث...',zh:'搜索...'},
+'misc.all':          {fr:'Tous',en:'All',es:'Todos',it:'Tutti',de:'Alle',pt:'Todos',ar:'الكل',zh:'全部'},
+'misc.none':         {fr:'Aucun',en:'None',es:'Ninguno',it:'Nessuno',de:'Keine',pt:'Nenhum',ar:'لا شيء',zh:'无'},
+'misc.yes':          {fr:'Oui',en:'Yes',es:'Sí',it:'Sì',de:'Ja',pt:'Sim',ar:'نعم',zh:'是'},
+'misc.no':           {fr:'Non',en:'No',es:'No',it:'No',de:'Nein',pt:'Não',ar:'لا',zh:'否'},
+'misc.loading':      {fr:'Chargement...',en:'Loading...',es:'Cargando...',it:'Caricamento...',de:'Laden...',pt:'Carregando...',ar:'جار التحميل...',zh:'加载中...'},
+'misc.no_data':      {fr:'Aucune donnée',en:'No data',es:'Sin datos',it:'Nessun dato',de:'Keine Daten',pt:'Sem dados',ar:'لا بيانات',zh:'无数据'},
+'misc.actions':      {fr:'Actions',en:'Actions',es:'Acciones',it:'Azioni',de:'Aktionen',pt:'Ações',ar:'الإجراءات',zh:'操作'},
+'misc.date':         {fr:'Date',en:'Date',es:'Fecha',it:'Data',de:'Datum',pt:'Data',ar:'التاريخ',zh:'日期'},
+'misc.amount':       {fr:'Montant',en:'Amount',es:'Importe',it:'Importo',de:'Betrag',pt:'Valor',ar:'المبلغ',zh:'金额'},
+'misc.description':  {fr:'Description',en:'Description',es:'Descripción',it:'Descrizione',de:'Beschreibung',pt:'Descrição',ar:'الوصف',zh:'描述'},
+'misc.total':        {fr:'Total',en:'Total',es:'Total',it:'Totale',de:'Gesamt',pt:'Total',ar:'المجموع',zh:'合计'},
+'misc.qty':          {fr:'Qté',en:'Qty',es:'Cant.',it:'Qtà',de:'Menge',pt:'Qtd.',ar:'الكمية',zh:'数量'},
+'misc.unit_price':   {fr:'Prix unitaire',en:'Unit price',es:'Precio unitario',it:'Prezzo unitario',de:'Stückpreis',pt:'Preço unitário',ar:'السعر الوحدة',zh:'单价'},
+'misc.tax':          {fr:'TVA',en:'VAT',es:'IVA',it:'IVA',de:'MwSt.',pt:'IVA',ar:'ضريبة القيمة المضافة',zh:'增值税'},
+'misc.ht':           {fr:'HT',en:'excl. tax',es:'sin IVA',it:'escluso IVA',de:'exkl. MwSt.',pt:'s/ impostos',ar:'بدون ضريبة',zh:'不含税'},
+'misc.ttc':          {fr:'TTC',en:'incl. tax',es:'con IVA',it:'IVA incl.',de:'inkl. MwSt.',pt:'c/ impostos',ar:'شامل الضريبة',zh:'含税'},
+'misc.required':     {fr:'Champ obligatoire',en:'Required field',es:'Campo obligatorio',it:'Campo obbligatorio',de:'Pflichtfeld',pt:'Campo obrigatório',ar:'حقل مطلوب',zh:'必填字段'},
+'misc.copy_link':    {fr:'Copier le lien',en:'Copy link',es:'Copiar enlace',it:'Copia link',de:'Link kopieren',pt:'Copiar link',ar:'نسخ الرابط',zh:'复制链接'},
+'misc.copied':       {fr:'Lien copié !',en:'Link copied!',es:'¡Enlace copiado!',it:'Link copiato!',de:'Link kopiert!',pt:'Link copiado!',ar:'تم نسخ الرابط!',zh:'链接已复制！'},
+};
+
+// ── CORE FUNCTIONS ──
+let currentLang = localStorage.getItem('washdesk_lang') || 'fr';
+
+function t(key) {
+  return (I18N[key] && I18N[key][currentLang]) || (I18N[key] && I18N[key]['fr']) || key;
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('washdesk_lang', lang);
+  const menu = document.getElementById('lang-menu');
+  if (menu) menu.style.display = 'none';
+  applyLang();
+  // Laisse la page réafficher ses contenus générés en JS (tableaux, libellés…)
+  if (typeof window.onLangChange === 'function') window.onLangChange();
+}
+
+function applyLang() {
+  const lang = LANGS[currentLang];
+  if (!lang) return;
+
+  // Direction RTL/LTR
+  document.documentElement.dir = lang.dir || 'ltr';
+  document.documentElement.lang = currentLang;
+
+  // Mettre à jour le bouton sélecteur
+  const flag = document.getElementById('lang-flag');
+  const label = document.getElementById('lang-label');
+  if (flag) flag.textContent = lang.flag;
+  if (label) label.textContent = label.dataset.short ? currentLang.toUpperCase() : lang.label;
+
+  // Marquer l'option active
+  document.querySelectorAll('.lang-opt').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === currentLang);
+  });
+
+  // Appliquer les traductions sur tous les éléments data-i18n
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    const val = t(key);
+    if (!val || val === key) return;
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+      el.placeholder = val;
+    } else if (el.tagName === 'OPTION') {
+      el.textContent = val;
+    } else {
+      el.textContent = val;
+    }
+  });
+
+  // Appliquer les placeholders data-i18n-ph
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    el.placeholder = t(el.dataset.i18nPh);
+  });
+}
+
+function toggleLangMenu() {
+  const menu = document.getElementById('lang-menu');
+  if (!menu) return;
+  const isOpen = menu.style.display !== 'none';
+  menu.style.display = isOpen ? 'none' : 'block';
+  if (!isOpen) {
+    setTimeout(() => document.addEventListener('click', closeLangMenuOutside, { once: true }), 10);
+  }
+}
+
+function closeLangMenuOutside(e) {
+  const menu = document.getElementById('lang-menu');
+  const btn = document.getElementById('lang-btn');
+  if (menu && !menu.contains(e.target) && !btn?.contains(e.target)) {
+    menu.style.display = 'none';
+  }
+}
+
+</script>
 </head>
 <body>
 <script>
@@ -866,55 +1216,55 @@ window.addEventListener('error', function(e){
 
 <aside class="sidebar" id="sb">
 <div class="sb-logo" id="sb-logo-area"><div class="logo-icon" id="sb-logo-img">WD</div><div class="logo-text">Wash<span>Desk</span></div></div>
-<div class="sb-sub">Gestion · Lyon</div>
+<div class="sb-sub" id="sb-sub"></div>
 <div class="sb-nav">
-  <button class="active" data-p="accueil" onclick="go('accueil')"><span class="sb-icon blue"><i data-lucide="home"></i></span>Accueil</button>
+  <button class="active" data-p="accueil" onclick="go('accueil')"><span class="sb-icon blue"><i data-lucide="home"></i></span><span data-i18n="sb.accueil">Accueil</span></button>
   
   <div class="sb-group" data-group="commercial">
-    <button class="sb-group-btn" onclick="toggleGroup('commercial')"><span class="sb-icon blue"><i data-lucide="briefcase"></i></span>Commercial<span class="sb-arrow">›</span></button>
+    <button class="sb-group-btn" onclick="toggleGroup('commercial')"><span class="sb-icon blue"><i data-lucide="briefcase"></i></span><span data-i18n="sb.g_commercial">Commercial</span><span class="sb-arrow">›</span></button>
     <div class="sb-group-items">
-      <button data-p="prestations" onclick="go('prestations')"><span class="sb-icon teal"><i data-lucide="car"></i></span>Prestations</button>
-      <button data-p="devis" onclick="go('devis')"><span class="sb-icon cyan"><i data-lucide="file-text"></i></span>Devis</button>
-      <button data-p="factures" onclick="go('factures')"><span class="sb-icon green"><i data-lucide="receipt"></i></span>Factures</button>
-      <button data-p="clients" onclick="go('clients')"><span class="sb-icon blue"><i data-lucide="users"></i></span>Fiches clients</button>
-      <button data-p="formules" onclick="go('formules')"><span class="sb-icon teal"><i data-lucide="layout-list"></i></span>Mes formules</button>
+      <button data-p="prestations" onclick="go('prestations')"><span class="sb-icon teal"><i data-lucide="car"></i></span><span data-i18n="sb.prestations">Prestations</span></button>
+      <button data-p="devis" onclick="go('devis')"><span class="sb-icon cyan"><i data-lucide="file-text"></i></span><span data-i18n="sb.devis">Devis</span></button>
+      <button data-p="factures" onclick="go('factures')"><span class="sb-icon green"><i data-lucide="receipt"></i></span><span data-i18n="sb.factures">Factures</span></button>
+      <button data-p="clients" onclick="go('clients')"><span class="sb-icon blue"><i data-lucide="users"></i></span><span data-i18n="sb.fiches">Fiches clients</span></button>
+      <button data-p="formules" onclick="go('formules')"><span class="sb-icon teal"><i data-lucide="layout-list"></i></span><span data-i18n="sb.mes_formules">Mes formules</span></button>
     </div>
   </div>
 
   <div class="sb-group" data-group="planning">
-    <button class="sb-group-btn" onclick="toggleGroup('planning')"><span class="sb-icon purple"><i data-lucide="calendar"></i></span>Planning<span class="sb-arrow">›</span></button>
+    <button class="sb-group-btn" onclick="toggleGroup('planning')"><span class="sb-icon purple"><i data-lucide="calendar"></i></span><span data-i18n="sb.g_planning">Planning</span><span class="sb-arrow">›</span></button>
     <div class="sb-group-items">
-      <button data-p="agenda" onclick="go('agenda')"><span class="sb-icon purple"><i data-lucide="calendar-days"></i></span>Agenda<span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
-      <button data-p="rdv" onclick="go('rdv')"><span class="sb-icon pink"><i data-lucide="clock"></i></span>Rendez-vous<span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
+      <button data-p="agenda" onclick="go('agenda')"><span class="sb-icon purple"><i data-lucide="calendar-days"></i></span><span data-i18n="sb.agenda">Agenda</span><span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
+      <button data-p="rdv" onclick="go('rdv')"><span class="sb-icon pink"><i data-lucide="clock"></i></span><span data-i18n="sb.rdv">Rendez-vous</span><span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
     </div>
   </div>
 
   <div class="sb-group" data-group="compta">
-    <button class="sb-group-btn" onclick="toggleGroup('compta')"><span class="sb-icon gold"><i data-lucide="landmark"></i></span>Comptabilité<span class="sb-arrow">›</span></button>
+    <button class="sb-group-btn" onclick="toggleGroup('compta')"><span class="sb-icon gold"><i data-lucide="landmark"></i></span><span data-i18n="sb.g_compta">Comptabilité</span><span class="sb-arrow">›</span></button>
     <div class="sb-group-items">
-      <button data-p="analytics" onclick="go('analytics')"><span class="sb-icon gold"><i data-lucide="bar-chart-2"></i></span>Analyse CA<span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
-      <button data-p="compte" onclick="go('compte')"><span class="sb-icon green"><i data-lucide="wallet"></i></span>Solde Compte<span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
-      <button data-p="previsionnel" onclick="go('previsionnel')"><span class="sb-icon cyan"><i data-lucide="trending-up"></i></span>Prévisionnel<span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
+      <button data-p="analytics" onclick="go('analytics')"><span class="sb-icon gold"><i data-lucide="bar-chart-2"></i></span><span data-i18n="sb.analytics">Analyse CA</span><span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
+      <button data-p="compte" onclick="go('compte')"><span class="sb-icon green"><i data-lucide="wallet"></i></span><span data-i18n="sb.compte">Solde Compte</span><span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
+      <button data-p="previsionnel" onclick="go('previsionnel')"><span class="sb-icon cyan"><i data-lucide="trending-up"></i></span><span data-i18n="sb.previsionnel">Prévisionnel</span><span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
     </div>
   </div>
 
   <div class="sb-group" data-group="marketing">
-    <button class="sb-group-btn" onclick="toggleGroup('marketing')"><span class="sb-icon pink"><i data-lucide="megaphone"></i></span>Marketing<span class="sb-arrow">›</span></button>
+    <button class="sb-group-btn" onclick="toggleGroup('marketing')"><span class="sb-icon pink"><i data-lucide="megaphone"></i></span><span data-i18n="sb.g_marketing">Marketing</span><span class="sb-arrow">›</span></button>
     <div class="sb-group-items">
-      <button data-p="marketing" onclick="go('marketing')"><span class="sb-icon pink"><i data-lucide="send"></i></span>Campagnes<span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
-      <button data-p="masques-mail" onclick="go('masques-mail')"><span class="sb-icon cyan"><i data-lucide="mail"></i></span>Masques mail<span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
+      <button data-p="marketing" onclick="go('marketing')"><span class="sb-icon pink"><i data-lucide="send"></i></span><span data-i18n="sb.marketing">Campagnes</span><span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
+      <button data-p="masques-mail" onclick="go('masques-mail')"><span class="sb-icon cyan"><i data-lucide="mail"></i></span><span data-i18n="sb.masques">Masques mail</span><span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
     </div>
   </div>
 
-  <button data-p="ma-reservation" onclick="go('ma-reservation')"><span class="sb-icon purple"><i data-lucide="link"></i></span>Page réservation<span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
+  <button data-p="ma-reservation" onclick="go('ma-reservation')"><span class="sb-icon purple"><i data-lucide="link"></i></span><span data-i18n="sb.reservation">Page réservation</span><span class="plan-lock"><i data-lucide="lock" style="width:10px;height:10px;"></i></span></button>
 
   <div class="sb-group" data-group="params">
-    <button class="sb-group-btn" onclick="toggleGroup('params')"><span class="sb-icon gray"><i data-lucide="settings"></i></span>Paramètres<span class="sb-arrow">›</span></button>
+    <button class="sb-group-btn" onclick="toggleGroup('params')"><span class="sb-icon gray"><i data-lucide="settings"></i></span><span data-i18n="sb.g_params">Paramètres</span><span class="sb-arrow">›</span></button>
     <div class="sb-group-items">
-      <button data-p="entreprise" onclick="go('entreprise')"><span class="sb-icon blue"><i data-lucide="building-2"></i></span>Mon entreprise</button>
-      <button data-p="admin" onclick="go('admin')"><span class="sb-icon gold"><i data-lucide="star"></i></span>Mon abonnement</button>
-      <button onclick="exportAll()"><span class="sb-icon gray"><i data-lucide="download"></i></span>Exporter JSON</button>
-      <button onclick="document.getElementById('impF').click()"><span class="sb-icon gray"><i data-lucide="upload"></i></span>Importer JSON</button>
+      <button data-p="entreprise" onclick="go('entreprise')"><span class="sb-icon blue"><i data-lucide="building-2"></i></span><span data-i18n="sb.entreprise">Mon entreprise</span></button>
+      <button data-p="admin" onclick="go('admin')"><span class="sb-icon gold"><i data-lucide="star"></i></span><span data-i18n="sb.abonnement">Mon abonnement</span></button>
+      <button onclick="exportAll()"><span class="sb-icon gray"><i data-lucide="download"></i></span><span data-i18n="sb.export">Exporter JSON</span></button>
+      <button onclick="document.getElementById('impF').click()"><span class="sb-icon gray"><i data-lucide="upload"></i></span><span data-i18n="sb.import">Importer JSON</span></button>
       <input type="file" id="impF" accept=".json" style="display:none" onchange="importAll(event)">
       <button onclick="forceReloadFromFirestore()" style="display:none;"><span class="sb-icon gray"><i data-lucide="refresh-cw"></i></span>Recharger Firebase</button>
     </div>
@@ -929,19 +1279,31 @@ window.addEventListener('error', function(e){
   </button>
   <button onclick="openFeatureRequest()" class="sb-footer-btn">
     <i data-lucide="lightbulb" style="width:15px;height:15px;flex-shrink:0;"></i>
-    <span>Suggérer une fonction</span>
+    <span data-i18n="sb.suggest">Suggérer une fonction</span>
   </button>
   <button onclick="openHelp()" class="sb-footer-btn">
     <i data-lucide="help-circle" style="width:15px;height:15px;flex-shrink:0;"></i>
-    <span>Aide</span>
+    <span data-i18n="sb.help">Aide</span>
   </button>
   <!-- Langue + Déconnexion -->
   <div style="display:flex;gap:8px;padding:8px 4px 4px;">
-    <button style="display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text);font-family:inherit;font-size:.78rem;cursor:default;font-weight:500;">
-      🇫🇷 FR
-    </button>
+    <div style="position:relative;">
+      <button id="lang-btn" onclick="toggleLangMenu()" title="Langue" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text);font-family:inherit;font-size:.78rem;cursor:pointer;font-weight:500;">
+        <span id="lang-flag">🇫🇷</span><span id="lang-label" data-short="1">FR</span>
+      </button>
+      <div id="lang-menu" style="display:none;position:absolute;bottom:calc(100% + 6px);left:0;min-width:170px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:300;padding:6px 0;">
+        <button onclick="setLang('fr')" class="lang-opt" data-lang="fr">🇫🇷 Français</button>
+        <button onclick="setLang('en')" class="lang-opt" data-lang="en">🇺🇸 English</button>
+        <button onclick="setLang('es')" class="lang-opt" data-lang="es">🇪🇸 Español</button>
+        <button onclick="setLang('it')" class="lang-opt" data-lang="it">🇮🇹 Italiano</button>
+        <button onclick="setLang('de')" class="lang-opt" data-lang="de">🇩🇪 Deutsch</button>
+        <button onclick="setLang('pt')" class="lang-opt" data-lang="pt">🇧🇷 Português</button>
+        <button onclick="setLang('ar')" class="lang-opt" data-lang="ar">🇸🇦 العربية</button>
+        <button onclick="setLang('zh')" class="lang-opt" data-lang="zh">🇨🇳 中文</button>
+      </div>
+    </div>
     <button onclick="doLogout()" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border:1px solid var(--border2);border-radius:8px;background:var(--btn-bg);color:var(--btn-text);font-family:inherit;font-size:.78rem;cursor:pointer;font-weight:600;transition:all .2s;">
-      <i data-lucide="log-out" style="width:13px;height:13px;"></i>Déconnexion
+      <i data-lucide="log-out" style="width:13px;height:13px;"></i><span data-i18n="btn.logout">Déconnexion</span>
     </button>
   </div>
 </div>
@@ -1040,7 +1402,7 @@ window.addEventListener('error', function(e){
 
 <!-- ═══ CLIENTS ═══ -->
 <div class="page" id="p-clients">
-<div class="page-head"><h1>Fiches <span>Clients</span></h1><div class="actions"><button class="btn btn-gold" onclick="openClientModal()">+ Nouveau client</button></div></div>
+<div class="page-head"><h1>Fiches <span data-i18n="sb.clients">Clients</span></h1><div class="actions"><button class="btn btn-gold" onclick="openClientModal()">+ Nouveau client</button></div></div>
 <div class="stats" id="cl-stats"></div>
 <div class="tbl-bar" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;">
   <input class="sinput" style="flex:1" placeholder="Rechercher un client..." id="cl-search" oninput="renderClients()">
@@ -1052,7 +1414,7 @@ window.addEventListener('error', function(e){
 
 <!-- ═══ PRESTATIONS ═══ -->
 <div class="page" id="p-prestations">
-<div class="page-head"><h1><span>Prestations</span></h1><div class="actions"><button class="btn btn-gold" onclick="openPrestaModal()">+ Nouvelle prestation</button></div></div>
+<div class="page-head"><h1><span>Prestations</span></h1><div class="actions"><button class="btn btn-gold" onclick="openPrestaModal()"><span data-i18n="btn.new_presta">+ Nouvelle prestation</span></button></div></div>
 <div class="stats" id="pr-stats"></div>
 <div class="tbl-wrap">
 <div class="tbl-bar">
@@ -1075,7 +1437,7 @@ window.addEventListener('error', function(e){
 
 <!-- ═══ DEVIS ═══ -->
 <div class="page" id="p-devis">
-<div class="page-head"><h1><span>Devis</span></h1><div class="actions"><button class="btn btn-gold" onclick="openDevisModal()">+ Nouveau devis</button></div></div>
+<div class="page-head"><h1><span>Devis</span></h1><div class="actions"><button class="btn btn-gold" onclick="openDevisModal()"><span data-i18n="btn.new_devis">+ Nouveau devis</span></button></div></div>
 <div class="stats" id="dv-stats"></div>
 <div class="tbl-wrap">
 <div class="tbl-bar">
@@ -1083,13 +1445,13 @@ window.addEventListener('error', function(e){
   <select class="sselect" id="dv-fstat" onchange="renderDevis()"><option value="">Tous statuts</option><option value="en_attente">En attente</option><option value="valide">Validé</option><option value="refuse">Refusé</option></select>
 </div>
 <div class="tbl-scroll"><table><thead><tr>
-<th>N° Devis</th><th>Date</th><th>Client</th><th>Prestation</th><th>Montant TTC</th><th>Statut</th><th>Actions</th>
+<th data-i18n="devis.number">N° Devis</th><th>Date</th><th>Client</th><th>Prestation</th><th>Montant TTC</th><th data-i18n="devis.status">Statut</th><th>Actions</th>
 </tr></thead><tbody id="dv-tb"></tbody></table></div>
 </div></div>
 
 <!-- ═══ FACTURES ═══ -->
 <div class="page" id="p-factures">
-<div class="page-head"><h1><span>Factures</span></h1><div class="actions"><button class="btn btn-gold" onclick="openFactureModal()">+ Nouvelle facture</button></div></div>
+<div class="page-head"><h1><span>Factures</span></h1><div class="actions"><button class="btn btn-gold" onclick="openFactureModal()"><span data-i18n="btn.new_facture">+ Nouvelle facture</span></button></div></div>
 <div class="stats" id="fa-stats"></div>
 <div class="tbl-wrap">
 <div class="tbl-bar">
@@ -1097,13 +1459,13 @@ window.addEventListener('error', function(e){
   <select class="sselect" id="fa-fstat" onchange="renderFactures()"><option value="">Tous statuts</option><option value="envoyee">Envoyée</option><option value="validee">Validée</option><option value="payee">Payée</option></select>
 </div>
 <div class="tbl-scroll"><table><thead><tr>
-<th>N° Facture</th><th>Date</th><th>Client</th><th>Prestation</th><th>Montant TTC</th><th>Statut</th><th>Actions</th>
+<th data-i18n="factures.number">N° Facture</th><th>Date</th><th>Client</th><th>Prestation</th><th>Montant TTC</th><th>Statut</th><th>Actions</th>
 </tr></thead><tbody id="fa-tb"></tbody></table></div>
 </div></div>
 
 <!-- ═══ FORMULES ═══ -->
 <div class="page" id="p-formules">
-<div class="page-head"><h1><span>Formules</span></h1><div class="actions"><button class="btn btn-gold" onclick="openFormuleModal()">+ Nouvelle formule</button></div></div>
+<div class="page-head"><h1><span data-i18n="sb.formules">Formules</span></h1><div class="actions"><button class="btn btn-gold" onclick="openFormuleModal()"><span data-i18n="btn.new_formule">+ Nouvelle formule</span></button></div></div>
 <div class="stats" id="fm-stats"></div>
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
 <div>
@@ -1280,8 +1642,8 @@ window.addEventListener('error', function(e){
 <div class="fi full"><label style="color:var(--primary);font-weight:700;"><i data-lucide="building-2" style="width:13px;height:13px;pointer-events:none;"></i> Nom de l'entreprise — affiché sur toutes vos factures et devis</label><input id="ent-nomEntreprise" placeholder="" style="font-weight:600;font-size:1rem;border:2px solid var(--primary);"></div>
 <div class="fi"><label>Prénom du gérant</label><input id="ent-prenom" placeholder=""></div>
 <div class="fi"><label>Nom du gérant</label><input id="ent-nom" placeholder=""></div>
-<div class="fi"><label>Téléphone</label><input id="ent-tel" placeholder=""></div>
-<div class="fi"><label>Email</label><input type="email" id="ent-email" placeholder=""></div>
+<div class="fi"><label data-i18n="entreprise.phone">Téléphone</label><input id="ent-tel" placeholder=""></div>
+<div class="fi"><label data-i18n="clients.email">Email</label><input type="email" id="ent-email" placeholder=""></div>
 <div class="fi full"><label>Adresse</label><input id="ent-adresse" placeholder=""></div>
 <div class="fi"><label>SIREN</label><input id="ent-siren" placeholder=""></div>
 <div class="fi"><label>N° TVA intracommunautaire</label><input id="ent-tva" placeholder="FR00000000000"></div>
@@ -1291,8 +1653,8 @@ window.addEventListener('error', function(e){
 <span>Je ne suis pas assujetti(e) à la TVA <span style="color:var(--text3);">(art. 293 B du CGI — mention automatique sur les documents)</span></span>
 </label>
 </div>
-<div class="fi"><label>IBAN</label><input id="ent-iban" placeholder="FR76..."></div>
-<div class="fi"><label>BIC</label><input id="ent-bic" placeholder=""></div>
+<div class="fi"><label data-i18n="entreprise.iban">IBAN</label><input id="ent-iban" placeholder="FR76..."></div>
+<div class="fi"><label data-i18n="entreprise.bic">BIC</label><input id="ent-bic" placeholder=""></div>
 <div class="fi"><label>Devise</label><select id="ent-devise" onchange="saveEntreprise()"><option value="EUR">€ Euro</option><option value="USD">$ Dollar</option><option value="GBP">£ Livre</option></select></div>
 <div class="fi full">
 <label>RIB (PDF ou image) — joint automatiquement aux factures non réglées</label>
@@ -1648,7 +2010,7 @@ Connecter mon compte Stripe →
 <div class="fi"><label>Nom / Raison sociale</label><input id="ml-entreprise" placeholder=""></div>
 <div class="fi"><label>SIRET</label><input id="ml-siret" placeholder=""></div>
 </div>
-<div class="fi"><label>Adresse complète</label><input id="ml-adresse" placeholder=""></div>
+<div class="fi"><label data-i18n="entreprise.address">Adresse complète</label><input id="ml-adresse" placeholder=""></div>
 <div class="card-grid">
 <div class="fi"><label>Email de contact</label><input id="ml-email" placeholder=""></div>
 <div class="fi"><label>Téléphone</label><input id="ml-tel" placeholder=""></div>
@@ -1795,7 +2157,7 @@ style="width:100%;padding:10px 13px 10px 36px;background:var(--bg3);border:1px s
 </div>
 <input type="hidden" id="fp-client">
 </div>
-<div class="fi"><label>&nbsp;</label><button class="btn btn-sm btn-ghost" style="margin-top:-2px;" onclick="cm('m-presta');openClientModal(null,'presta');">+ Créer un client s'il n'existe pas</button></div>
+<div class="fi"><label>&nbsp;</label><button class="btn btn-sm btn-ghost" style="margin-top:-2px;" onclick="cm('m-presta');openClientModal(null,'presta');"><span data-i18n="btn.new_client">+ Créer un client</span> s'il n'existe pas</button></div>
 <div class="fi"><label>Véhicule</label><input id="fp-voit" placeholder=""></div>
 <div class="fi"><label>Type client</label><select id="fp-type"><option value="PERSO">PERSO</option><option value="PRO">PRO</option></select></div>
 <div class="fi"><label>Formule</label><select id="fp-formule" onchange="onFormuleChange()"><option value="">— Sélectionner —</option></select></div>
@@ -2092,27 +2454,33 @@ style="width:100%;padding:10px 13px 10px 36px;background:var(--bg3);border:1px s
 <div class="mh"><h2>⭐ Choisir un <span>abonnement</span></h2><button class="mx" onclick="cm('m-upgrade')">&times;</button></div>
 <div class="mb">
 <p id="upgrade-reason" style="color:var(--gold);font-weight:600;margin-bottom:16px;text-align:center;font-size:.9rem;padding:10px;background:var(--goldBg);border-radius:8px;display:none;"></p>
+<div id="upgrade-billing" style="display:flex;justify-content:center;gap:6px;margin-bottom:14px;">
+<button type="button" class="btn btn-blue" id="ub-monthly" onclick="setUpgradeBilling('monthly')">Mensuel</button>
+<button type="button" class="btn btn-ghost" id="ub-annual" onclick="setUpgradeBilling('annual')">Annuel · 1 mois offert</button>
+</div>
+<p id="upgrade-note" style="text-align:center;font-size:.76rem;color:var(--text3);margin:-6px 0 14px;"></p>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;" id="upgrade-plans-grid">
 <!-- Basic -->
 <div style="background:var(--bg3);border:2px solid var(--border);border-radius:12px;padding:16px;display:flex;flex-direction:column;">
 <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem;margin-bottom:4px;">Basic</div>
-<div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.4rem;color:var(--primary);margin-bottom:12px;">14,99€<span style="font-size:.7rem;color:var(--text3);font-weight:400;">/mois</span></div>
+<div class="up-price" data-plan="basic" style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.4rem;color:var(--primary);margin-bottom:12px;">14,99€<span style="font-size:.7rem;color:var(--text3);font-weight:400;">/mois</span></div>
 <div style="font-size:.75rem;color:var(--text2);display:flex;flex-direction:column;gap:5px;flex:1;margin-bottom:14px;">
 <div>✅ 50 clients</div>
 <div>✅ 100 prestations</div>
 <div>✅ 20 devis</div>
 <div>✅ 50 factures</div>
-<div>❌ Agenda & Planning</div>
-<div>❌ Statistiques</div>
+<div>✅ Agenda & Planning</div>
+<div>❌ Statistiques & compta</div>
+<div>❌ Marketing</div>
 <div>❌ Page de réservation</div>
 </div>
-<button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="startUpgradePayment('basic')">Choisir Basic</button>
+<button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="startUpgradePayment('basic',this)" data-label="Choisir Basic">Choisir Basic</button>
 </div>
 <!-- Pro -->
 <div style="background:var(--bg3);border:2px solid var(--gold);border-radius:12px;padding:16px;display:flex;flex-direction:column;position:relative;">
 <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--gold);color:#000;font-size:.65rem;font-weight:800;padding:2px 10px;border-radius:20px;white-space:nowrap;">POPULAIRE</div>
 <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem;margin-bottom:4px;">Pro ⭐</div>
-<div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.4rem;color:var(--gold);margin-bottom:12px;">24,99€<span style="font-size:.7rem;color:var(--text3);font-weight:400;">/mois</span></div>
+<div class="up-price" data-plan="pro" style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.4rem;color:var(--gold);margin-bottom:12px;">24,99€<span style="font-size:.7rem;color:var(--text3);font-weight:400;">/mois</span></div>
 <div style="font-size:.75rem;color:var(--text2);display:flex;flex-direction:column;gap:5px;flex:1;margin-bottom:14px;">
 <div>✅ Illimité</div>
 <div>✅ Agenda & Planning</div>
@@ -2121,12 +2489,12 @@ style="width:100%;padding:10px 13px 10px 36px;background:var(--bg3);border:1px s
 <div>✅ Marketing email/SMS</div>
 <div>❌ Page de réservation</div>
 </div>
-<button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="startUpgradePayment('pro')">Choisir Pro ⭐</button>
+<button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="startUpgradePayment('pro',this)" data-label="Choisir Pro ⭐">Choisir Pro ⭐</button>
 </div>
 <!-- Pro+ -->
 <div style="background:var(--bg3);border:2px solid rgba(168,85,247,.4);border-radius:12px;padding:16px;display:flex;flex-direction:column;">
 <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem;margin-bottom:4px;color:#a855f7;">Pro+ 🚀</div>
-<div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.4rem;color:#a855f7;margin-bottom:12px;">34,99€<span style="font-size:.7rem;color:var(--text3);font-weight:400;">/mois</span></div>
+<div class="up-price" data-plan="proplus" style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.4rem;color:#a855f7;margin-bottom:12px;">34,99€<span style="font-size:.7rem;color:var(--text3);font-weight:400;">/mois</span></div>
 <div style="font-size:.75rem;color:var(--text2);display:flex;flex-direction:column;gap:5px;flex:1;margin-bottom:14px;">
 <div>✅ Tout du Pro</div>
 <div>✅ Page de réservation</div>
@@ -2135,7 +2503,7 @@ style="width:100%;padding:10px 13px 10px 36px;background:var(--bg3);border:1px s
 <div>✅ Support prioritaire</div>
 <div>✅ Nouvelles fonctions en avant-première</div>
 </div>
-<button class="btn" style="width:100%;justify-content:center;background:#a855f7;color:#fff;" onclick="startUpgradePayment('proplus')">Choisir Pro+ 🚀</button>
+<button class="btn" style="width:100%;justify-content:center;background:#a855f7;color:#fff;" onclick="startUpgradePayment('proplus',this)" data-label="Choisir Pro+ 🚀">Choisir Pro+ 🚀</button>
 </div>
 </div>
 <div style="text-align:center;">
@@ -2223,11 +2591,8 @@ if(!auth.currentUser)return;
 const uid=auth.currentUser.uid;
 const toSave={
 company:APP.company,
-// Plan sauvegardé à la fois comme string (pour compatibilité) et objet complet
-plan:APP.plan.type||'starter',
-planData:APP.plan,
-expiresAt:APP.plan.expiresAt||null,
-subscriptionStatus:APP.plan.type&&APP.plan.type!=='starter'?'active':'free',
+// ⚠️ Le plan n'est PAS sauvegardé ici : il appartient au webhook Stripe / à l'activation d'un code.
+// (sinon chaque sauvegarde écrasait une résiliation ou un nouvel abonnement)
 resConfig:APP.resConfig,
 masquesMail:APP.masquesMail,
 mentionsLegales:APP.mentionsLegales,
@@ -2243,25 +2608,32 @@ db.collection('users_profiles').doc(uid).set(toSaveNoLogo,{merge:true}).catch(e=
 }
 
 // Charger toutes les configs depuis Firestore
+// Le plan vient TOUJOURS des champs racine du profil (écrits par le webhook Stripe
+// ou l'activation d'un code). planData ne sert qu'à compléter (date d'activation…).
+function applyPlanFromProfile(data){
+let type=null;
+if(typeof data.plan==='string')type=data.plan;
+else if(data.plan&&typeof data.plan==='object'&&data.plan.type)type=data.plan.type;
+else if(data.planData&&data.planData.type)type=data.planData.type;
+if(!type)return;
+const extra=(data.planData&&data.planData.type===type)?data.planData:{};
+APP.plan={...APP.plan,...extra,type,
+expiresAt:data.expiresAt!==undefined?data.expiresAt:(extra.expiresAt||null),
+subscriptionStatus:data.subscriptionStatus||extra.subscriptionStatus||null,
+billing:data.billing||extra.billing||null,
+codeUsed:data.codeUsed||extra.codeUsed||null,
+pendingPlan:data.pendingPlan||null,
+stripeSub:!!data.stripeSubscriptionId,
+stripeCustomer:!!data.stripeCustomerId,
+trialEnd:data.trialEnd||null};
+}
 async function loadAppFromFirestore(uid){
 try{
 const snap=await db.collection('users_profiles').doc(uid).get();
 if(!snap.exists)return false;
 const data=snap.data()||{};
 if(data.company)APP.company={...APP.company,...data.company};
-if(data.planData&&typeof data.planData==='object'&&data.planData.type){
-// Nouveau format — objet complet
-APP.plan={...APP.plan,...data.planData};
-}else if(data.plan&&typeof data.plan==='string'){
-// Ancien format — string + expiresAt séparés
-APP.plan={...APP.plan,type:data.plan,expiresAt:data.expiresAt||null,subscriptionStatus:data.subscriptionStatus||null,billing:data.billing||null,codeUsed:data.codeUsed||null};
-}else if(data.plan&&typeof data.plan==='object'){
-// Format intermédiaire — objet dans le champ plan
-APP.plan={...APP.plan,...data.plan};
-}
-// Toujours synchroniser expiresAt depuis le profil (au cas où)
-if(data.expiresAt&&!APP.plan.expiresAt)APP.plan.expiresAt=data.expiresAt;
-if(data.subscriptionStatus&&!APP.plan.subscriptionStatus)APP.plan.subscriptionStatus=data.subscriptionStatus;
+applyPlanFromProfile(data);
 if(data.resConfig)APP.resConfig={...APP.resConfig,...data.resConfig};
 if(data.masquesMail)APP.masquesMail={...APP.masquesMail,...data.masquesMail};
 if(data.mentionsLegales)APP.mentionsLegales={...APP.mentionsLegales,...data.mentionsLegales};
@@ -2276,6 +2648,7 @@ try{
 const resSnap=await db.collection('reservations_config').doc(uid).get();
 if(resSnap.exists){
 const resData=resSnap.data();
+claimSavedSlug(uid,resData.slug);
 // Tout charger dans APP.resConfig (pas juste le logo)
 APP.resConfig={...APP.resConfig,...resData};
 // Logo séparé dans company
@@ -2303,19 +2676,53 @@ const EMPTY={clients:[],prestations:[],operations:[],previsions:[],formules:[],o
 // PLAN SYSTEM
 // ═══════════════════════════════════════
 const PLANS={
-starter:{name:'Starter',price:0,limits:{clients:5,prestations:5,devis:1,factures:1},blocked:['agenda','rdv','analytics','compte','previsionnel','marketing','ma-reservation']},
-basic:{name:'Basic',price:14.99,limits:{clients:50,prestations:100,devis:20,factures:50},blocked:['analytics','compte','previsionnel','marketing','ma-reservation']},
+starter:{name:'Starter',price:0,limits:{clients:5,prestations:5,devis:1,factures:1},blocked:['agenda','rdv','analytics','compte','previsionnel','marketing','masques-mail','ma-reservation']},
+basic:{name:'Basic',price:14.99,limits:{clients:50,prestations:100,devis:20,factures:50},blocked:['analytics','compte','previsionnel','marketing','masques-mail','ma-reservation']},
 pro:{name:'Pro',price:24.99,limits:{clients:Infinity,prestations:Infinity,devis:Infinity,factures:Infinity},blocked:['ma-reservation']},
 proplus:{name:'Pro+',price:34.99,limits:{clients:Infinity,prestations:Infinity,devis:Infinity,factures:Infinity},blocked:[]}
 };
 function getPlan(){return APP.plan||{type:'starter',activatedAt:null,expiresAt:null};}
-function setPlan(p){APP.plan={...APP.plan,...p};saveAppToFirestore();}
-function getPlanType(){return getPlan().type||'starter';}
-function isPlanActive(type){
+function setPlan(p){
+// Affichage uniquement : le plan réel est écrit par le serveur (Stripe, codes, admin)
+APP.plan={...APP.plan,...p};
+}
+function getPlanType(){
+const p=getPlan();const t=PLANS[p.type]?p.type:'starter';
+// Accès offert par un code ou abonnement résilié : passé la date de fin, retour au plan gratuit.
+// (Un abonnement Stripe actif se renouvelle tout seul : le serveur met la date à jour.)
+if(t!=='starter'&&p.expiresAt&&new Date(p.expiresAt)<new Date()&&(p.billing==='code'||['canceling','canceled','expired'].includes(p.subscriptionStatus)))return 'starter';
+return t;
+}
+function isPlanActive(type){return getPlanType()===type;}
+// ─── Abonnement : libellés, prix, état ───
+const PLAN_NAMES={starter:'Starter',basic:'Basic',pro:'Pro',proplus:'Pro+'};
+const PLAN_PRICES={basic:{monthly:'14,99€',annual:'164,90€'},pro:{monthly:'24,99€',annual:'274,89€'},proplus:{monthly:'34,99€',annual:'384,89€'}};
+const PLAN_ORDER={starter:0,basic:1,pro:2,proplus:3};
+function priceLabel(plan,billing){const pr=PLAN_PRICES[plan];if(!pr)return 'Gratuit';return billing==='annual'?pr.annual+'/an':pr.monthly+'/mois';}
+// Abonnement Stripe en cours (changement de formule possible sans repasser par le paiement)
+function hasStripeSub(){
 const p=getPlan();
-if(p.type!==type)return false;
-if(!p.expiresAt)return true;
-return new Date(p.expiresAt)>new Date();
+if(!p.stripeSub||!['active','trialing','past_due','canceling'].includes(p.subscriptionStatus))return false;
+// Résiliation arrivée à son terme : il n'y a plus rien à modifier, il faut se réabonner
+if(p.subscriptionStatus==='canceling'&&p.expiresAt&&new Date(p.expiresAt)<new Date())return false;
+return true;
+}
+function fmtDate(iso){return iso?new Date(iso).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'';}
+// Message de limite atteinte, avec les vrais chiffres du plan
+function limitReached(col){
+const lim=getCurrentPlanConfig().limits[col];
+const names=lim>1?{clients:'clients',prestations:'prestations',devis:'devis',factures:'factures'}:{clients:'client',prestations:'prestation',devis:'devis',factures:'facture'};
+showUpgradeModal(`Vous avez atteint la limite de ${lim} ${names[col]||col} du plan ${PLAN_NAMES[getPlanType()]}. Passez à un plan supérieur pour continuer.`);
+}
+// Met à jour tout l'affichage lié au plan (badge, cadenas, page en cours)
+function refreshPlanUI(){
+showPlanBadge();
+const cur=(document.querySelector('.page.active')?.id||'').replace('p-','');
+if(cur&&checkBlocked(cur))go('accueil');
+else if(cur==='admin')renderAdmin();
+}
+async function reloadPlanFromProfile(){
+try{const snap=await db.collection('users_profiles').doc(auth.currentUser.uid).get();applyPlanFromProfile(snap.data()||{});refreshPlanUI();}catch(e){console.warn('reloadPlan:',e);}
 }
 function isPro(){return isPlanActive('pro')||isPlanActive('proplus');}
 function isProPlus(){return isPlanActive('proplus');}
@@ -2330,56 +2737,87 @@ return(D[col]||[]).length<limit;
 function checkBlocked(page){
 return(getCurrentPlanConfig().blocked||[]).includes(page);
 }
+let upgradeBilling='monthly';
+function setUpgradeBilling(b){
+upgradeBilling=b==='annual'?'annual':'monthly';
+document.getElementById('ub-monthly').className='btn '+(upgradeBilling==='monthly'?'btn-blue':'btn-ghost');
+document.getElementById('ub-annual').className='btn '+(upgradeBilling==='annual'?'btn-blue':'btn-ghost');
+document.querySelectorAll('#m-upgrade .up-price').forEach(el=>{
+const pr=PLAN_PRICES[el.dataset.plan];
+el.innerHTML=(upgradeBilling==='annual'?pr.annual:pr.monthly)+`<span style="font-size:.7rem;color:var(--text3);font-weight:400;">/${upgradeBilling==='annual'?'an':'mois'}</span>`;
+});
+refreshUpgradeButtons();
+}
+function refreshUpgradeButtons(){
+const type=getPlanType();const p=getPlan();const sub=hasStripeSub();
+const cards=document.querySelectorAll('#upgrade-plans-grid>div');
+['basic','pro','proplus'].forEach((pl,i)=>{
+const c=cards[i];if(!c)return;
+const isCurrent=sub&&pl===type&&(p.billing||'monthly')===upgradeBilling&&p.subscriptionStatus!=='canceling';
+c.style.opacity=isCurrent?'.5':'1';
+c.querySelectorAll('button').forEach(b=>{
+b.disabled=isCurrent;
+if(isCurrent)b.textContent='Plan actuel';
+else if(sub&&pl===type&&p.subscriptionStatus==='canceling')b.textContent='Réactiver '+PLAN_NAMES[pl];
+else b.textContent=b.dataset.label||('Choisir '+PLAN_NAMES[pl]);
+});
+});
+const note=document.getElementById('upgrade-note');
+if(note){
+if(sub&&p.subscriptionStatus==='trialing')note.textContent='Vous êtes en période d\'essai : changer de formule ne vous fait rien payer avant la fin de l\'essai.';
+else if(sub)note.textContent='Changement immédiat. Une montée en gamme est facturée tout de suite au prorata ; une descente est déduite de vos prochaines factures.';
+else note.textContent='Paiement sécurisé par Stripe. Sans engagement, résiliable à tout moment.';
+}
+}
 function showUpgradeModal(reason){
 const reasonEl=document.getElementById('upgrade-reason');
 if(reason){reasonEl.textContent=reason;reasonEl.style.display='block';}
 else{reasonEl.style.display='none';}
-// Masquer le plan actuel dans la grille
-const type=getPlanType();
-const planMap={basic:0,pro:1,proplus:2};
-const cards=document.querySelectorAll('#upgrade-plans-grid>div');
-cards.forEach((c,i)=>{
-c.style.opacity='1';
-c.querySelectorAll('button').forEach(b=>b.disabled=false);
-});
-if(planMap[type]!==undefined){
-const cur=cards[planMap[type]];
-if(cur){
-cur.style.opacity='.5';
-cur.querySelectorAll('button').forEach(b=>{b.disabled=true;b.textContent='Plan actuel';});
-}
-}
+const p=getPlan();
+setUpgradeBilling(hasStripeSub()&&p.billing==='annual'?'annual':upgradeBilling);
 om('m-upgrade');
 if(typeof lucide!=='undefined')setTimeout(()=>lucide.createIcons(),50);
 }
 
-async function startUpgradePayment(plan){
+async function startUpgradePayment(plan,btnEl){
 if(!auth.currentUser){toast('Connectez-vous d\'abord',true);return;}
-const uid=auth.currentUser.uid;
-const email=auth.currentUser.email;
-const appUrl=window.location.href.split('?')[0];
-const btn=event.target;
-btn.disabled=true;btn.textContent='Chargement...';
+const btn=btnEl||null;
+const label=btn?(btn.dataset.label||btn.textContent):'';
+const busy=(on,txt)=>{if(btn){btn.disabled=on;btn.textContent=on?txt:label;}};
+const billing=upgradeBilling;
+const name=PLAN_NAMES[plan]||plan;
+// Déjà abonné : on change la formule de l'abonnement existant (pas de 2e abonnement)
+if(hasStripeSub()){
+const p=getPlan();const cur=getPlanType();
+let msg;
+if(plan===cur&&billing===(p.billing||'monthly'))msg=`Réactiver votre abonnement ${name} ? Il continuera de se renouveler automatiquement.`;
+else if(p.subscriptionStatus==='trialing')msg=`Passer au plan ${name} (${priceLabel(plan,billing)}) ? Vous restez en période d'essai, rien n'est prélevé avant la fin de l'essai.`;
+else if(PLAN_ORDER[plan]>PLAN_ORDER[cur]||(plan===cur&&billing==='annual'))msg=`Passer au plan ${name} (${priceLabel(plan,billing)}) ? La différence est prélevée tout de suite, au prorata du temps restant.`;
+else msg=`Passer au plan ${name} (${priceLabel(plan,billing)}) ? Le changement est immédiat ; le trop-perçu est déduit de vos prochaines factures.`;
+if(cur==='proplus'&&plan!=='proplus')msg+=`\n\nVotre page de réservation en ligne sera mise hors ligne.`;
+if(!confirm(msg))return;
+busy(true,'Modification…');
+const r=await callFn('changeSubscription',{plan,billing});
+if(!r.success){toast(r.error||'Changement impossible',true);busy(false);return;}
+APP.plan={...APP.plan,type:r.plan,billing:r.billing,subscriptionStatus:r.status==='trialing'?'trialing':(r.status||'active'),pendingPlan:null};
+cm('m-upgrade');busy(false);
+refreshPlanUI();
+toast('✓ Vous êtes maintenant sur le plan '+(PLAN_NAMES[r.plan]||r.plan));
+reloadPlanFromProfile();
+return;
+}
+busy(true,'Chargement…');
 try{
-// Sauvegarder le plan en attente
+// Plan choisi mémorisé (rappel si le paiement n'est pas finalisé) — attendu avant de quitter la page
 APP.plan.pendingPlan=plan;
-saveAppToFirestore();
-const resp=await fetch(FUNCTIONS_BASE+'/createCheckoutSession',{
-method:'POST',
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify({
-email,plan,billing:'monthly',uid,
-successUrl:appUrl+'?stripe_success=1&plan='+plan+'&uid='+uid,
-cancelUrl:appUrl+'?stripe_cancel=1'
-})
-});
-const data=await resp.json();
-if(data.error)throw new Error(data.error);
-if(data.url){cm('m-upgrade');window.location.href=data.url;}
+try{await db.collection('users_profiles').doc(auth.currentUser.uid).set({pendingPlan:plan,updatedAt:new Date().toISOString()},{merge:true});}catch(e){}
+const appUrl=window.location.href.split('?')[0].split('#')[0];
+const r=await callFn('createCheckoutSession',{plan,billing,successUrl:appUrl,cancelUrl:appUrl});
+if(r.url){cm('m-upgrade');window.location.href=r.url;return;}
+throw new Error(r.error||'Paiement indisponible, réessayez');
 }catch(e){
 toast('Erreur : '+e.message,true);
-btn.disabled=false;
-btn.textContent='Choisir '+plan;
+busy(false);
 }
 }
 function showPlanBadge(){
@@ -2405,7 +2843,8 @@ const planLabels={starter:'Starter',basic:'Basic',pro:'⭐ Pro',proplus:'🚀 Pr
 badge.textContent=planLabels[type]||'Starter';
 badge.style.background=planColors[type];
 badge.style.color=planTextColors[type];
-if(p.expiresAt&&(type==='basic'||type==='pro'||type==='proplus')){
+// Compte à rebours seulement si l'accès s'arrête vraiment (essai, résiliation, accès offert)
+if(p.expiresAt&&(type==='basic'||type==='pro'||type==='proplus')&&(p.billing==='code'||['trialing','canceling'].includes(p.subscriptionStatus))){
 const days=Math.ceil((new Date(p.expiresAt)-new Date())/(1000*60*60*24));
 if(days<=14&&days>0)badge.textContent+=' — '+days+'j restants';
 }
@@ -2627,7 +3066,7 @@ userClickedLogin=true;
 auth.currentUser.reload().then(()=>{
 document.querySelectorAll('.pub-screen').forEach(s=>s.classList.remove('active'));
 document.getElementById('app-container').style.display='block';
-if(isFirstLoad){isFirstLoad=false;initLogo();showPlanBadge();renderAccueil();addExportBtn();setTimeout(checkUnpaidInvoices,2000);if(typeof lucide!=="undefined")lucide.createIcons();setTimeout(()=>{checkWelcomePopup();checkAdminPopups();},1500);}else{forceReloadFromFirestore();}
+if(isFirstLoad){isFirstLoad=false;initLogo();showPlanBadge();if(typeof applyLang==='function')applyLang();renderAccueil();addExportBtn();setTimeout(checkUnpaidInvoices,2000);if(typeof lucide!=="undefined")lucide.createIcons();setTimeout(()=>{checkWelcomePopup();checkAdminPopups();},1500);}else{forceReloadFromFirestore();}
 }).catch(()=>{
 document.querySelectorAll('.pub-screen').forEach(s=>s.classList.remove('active'));
 const el=document.getElementById(id);
@@ -2684,7 +3123,21 @@ showScreen('screen-register');
 // Pre-select free by default
 setTimeout(()=>selectPlan('free'),100);
 
+// Échappe un texte avant de l'insérer dans du HTML (données venant de formulaires publics)
+function esc(v){return String(v??'').replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));}
 const FUNCTIONS_BASE='https://us-central1-cleancar-lyon.cloudfunctions.net';
+// Chaque appel aux fonctions serveur prouve l'identité de l'utilisateur (jeton Firebase signé)
+async function fnHeaders(){
+const h={'Content-Type':'application/json'};
+if(auth.currentUser)h.Authorization='Bearer '+await auth.currentUser.getIdToken();
+return h;
+}
+async function callFn(name,body){
+const resp=await fetch(FUNCTIONS_BASE+'/'+name,{method:'POST',headers:await fnHeaders(),body:JSON.stringify(body||{})});
+let data={};try{data=await resp.json();}catch(e){}
+if(!resp.ok&&!data.error)data.error='Erreur serveur ('+resp.status+')';
+return data;
+}
 
 
 async function doRegister(){
@@ -2699,7 +3152,8 @@ const btn=document.getElementById('reg-btn');
 errEl.textContent='';
 if(!prenom||!nom){errEl.textContent='Prénom et nom obligatoires';return;}
 if(!email||!email.includes('@')){errEl.textContent='Email invalide';return;}
-if(!pass||pass.length<6){errEl.textContent='Mot de passe : 6 caractères minimum';return;}
+if(!pass||pass.length<8){errEl.textContent='Mot de passe : 8 caractères minimum';return;}
+if(!/[A-Za-z]/.test(pass)||!/[0-9]/.test(pass)){errEl.textContent='Mot de passe : mélangez lettres et chiffres';return;}
 btn.disabled=true;
 btn.textContent=regSelectedPlan==='starter'?'Création en cours...':'Création du compte...';
 isRegistering=true;
@@ -2713,12 +3167,12 @@ const company={nomEntreprise:entreprise||prenom+' '+nom,nom:entreprise||prenom+'
 
 // 3. Plan local
 const now=new Date();
-const planData={type:regSelectedPlan,activatedAt:now.toISOString(),expiresAt:null,billing:regBilling||'monthly'};
-APP.plan={...APP.plan,...planData};saveAppToFirestore();
+const planData={type:'starter',activatedAt:now.toISOString(),expiresAt:null,billing:'free',pendingPlan:regSelectedPlan!=='starter'?regSelectedPlan:null};
+APP.plan={...APP.plan,...planData};
 // 4. Sauvegarder dans Firestore
 await db.collection('users_profiles').doc(uid).set({
-prenom,nom,entreprise:entreprise||'',tel:tel||'',email,
-plan:regSelectedPlan,billing:regBilling||'monthly',
+prenom,nom,entreprise:entreprise||'',tel:tel||'',email:cred.user.email||email,
+plan:'starter',billing:'free',pendingPlan:regSelectedPlan!=='starter'?regSelectedPlan:null,
 createdAt:now.toISOString(),expiresAt:null,
 notes:'',updatedAt:now.toISOString(),
 company:company
@@ -2734,7 +3188,7 @@ const appUrl=window.location.href.split('?')[0];
 try{
 const resp=await fetch(FUNCTIONS_BASE+'/createCheckoutSession',{
 method:'POST',
-headers:{'Content-Type':'application/json'},
+headers:await fnHeaders(),
 body:JSON.stringify({
 email,plan:regSelectedPlan,billing:regBilling||'monthly',uid,
 successUrl:appUrl,
@@ -2797,9 +3251,8 @@ const nameParts = (user.displayName||'').split(' ');
 const prenom = nameParts[0]||'';
 const nom = nameParts.slice(1).join(' ')||'';
 const company = {nomEntreprise:user.displayName||'', nom:user.displayName||'', prenom, nomFamille:nom, tel:'', email:user.email||'', adresse:'', siren:'', tva:'', iban:'', bic:'', devise:'EUR', logo:user.photoURL||null};
-// company sauvegardé via saveAppToFirestore()
 const planData = {type:'starter', activatedAt:new Date().toISOString(), expiresAt:null, billing:'free'};
-APP.plan={...APP.plan,...planData};saveAppToFirestore();
+APP.plan={...APP.plan,...planData};
 const companyForFirestore={...company};delete companyForFirestore.logo;
 await db.collection('users_profiles').doc(user.uid).set({
 prenom, nom, entreprise:user.displayName||'', tel:'', email:user.email||'',
@@ -2887,12 +3340,13 @@ done.style.display='none';
 fill.style.width='0%';pct.textContent='0%';
 
 const collections=['clients','prestations','operations','previsions','formules','options','catVehicules','indispos','devis','factures'];
-let completed=0;
+let completed=0;const refused=[];
 try{
 for(const col of collections){
 const dataToSave=JSON.parse(JSON.stringify(D[col]||[]));
 if(col==='prestations'){dataToSave.forEach(p=>{delete p.photoAvant;delete p.photoApres;});}
-await db.collection('users').doc(uid).collection('data').doc(col).set({items:dataToSave});
+try{await db.collection('users').doc(uid).collection('data').doc(col).set({items:dataToSave});}
+catch(err){if(err&&err.code==='permission-denied')refused.push(col);else throw err;}
 completed++;
 const p=Math.round((completed/collections.length)*100);
 fill.style.width=p+'%';pct.textContent=p+'%';
@@ -2900,6 +3354,10 @@ fill.style.width=p+'%';pct.textContent=p+'%';
 progress.style.display='none';
 done.style.display='flex';
 setTimeout(()=>{bar.classList.add('hidden');},1500);
+if(refused.length){
+const names={clients:'clients',prestations:'prestations',devis:'devis',factures:'factures'};
+toast('⚠️ Non enregistré ('+refused.map(c=>names[c]||c).join(', ')+') : limite du plan '+PLAN_NAMES[getPlanType()]+' dépassée. Passez à un plan supérieur.',true);
+}
 }catch(e){
 progress.style.display='none';
 bar.classList.add('hidden');
@@ -2998,9 +3456,11 @@ if(appContainer)appContainer.style.display='block';
 if(isFirstLoad){
 isFirstLoad=false;
 initLogo();
+{const sbs=document.getElementById('sb-sub');if(sbs)sbs.textContent=getCompany().nomEntreprise||'';}
 showPlanBadge();
 renderAccueil();
 addExportBtn();
+setTimeout(remindPlanStatus,3000);
 setTimeout(checkUnpaidInvoices,2000);
 if(typeof lucide!=='undefined')lucide.createIcons();
 setTimeout(()=>{checkWelcomePopup();checkAdminPopups();},1500);
@@ -3020,10 +3480,25 @@ function cm(id){document.getElementById(id).classList.remove('show');}
 // ═══════════════════════════════════════
 // NAV
 // ═══════════════════════════════════════
+window.onLangChange=function(){
+const act=document.querySelector('.page.active');
+if(act&&typeof go==='function')go(act.id.replace(/^p-/,''));
+applyTheme(localStorage.getItem('washdesk_theme')||'dark');
+};
 function go(p){
 // Check if page is blocked by plan
 if(checkBlocked(p)){
-showUpgradeModal(`L'onglet "${p}" est réservé au plan Pro. Passez au Pro pour y accéder.`);
+const msgs={
+'agenda':'L\'agenda est disponible à partir du plan Basic.',
+'rdv':'Les rendez-vous sont disponibles à partir du plan Basic.',
+'analytics':'Les statistiques sont disponibles à partir du plan Pro.',
+'compte':'Le solde compte est disponible à partir du plan Pro.',
+'previsionnel':'Le prévisionnel est disponible à partir du plan Pro.',
+'marketing':'Les campagnes marketing sont disponibles à partir du plan Pro.',
+'masques-mail':'Les masques mail sont disponibles à partir du plan Pro.',
+'ma-reservation':'La page de réservation en ligne est disponible avec le plan Pro+.'
+};
+showUpgradeModal(msgs[p]||`Cette fonctionnalité est réservée à un plan supérieur.`);
 return;
 }
 document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
@@ -3259,13 +3734,13 @@ ${c.email?`<span>✉️ ${c.email}</span>`:''}
 ${c.entreprise?`<span><i data-lucide="building-2" style="width:13px;height:13px;pointer-events:none;"></i> ${c.entreprise}</span>`:''}
 ${c.adresse?`<span><i data-lucide="map-pin" style="width:13px;height:13px;pointer-events:none;"></i> ${c.adresse}</span>`:''}
 </div>
-<div class="cc-stats"><div class="cc-stat"><div class="v">${nb}</div><div class="l">Prestas</div></div><div class="cc-stat"><div class="v" style="color:var(--primary)">${fmt(ca)}</div><div class="l">CA Total</div></div><div class="cc-stat"><div class="v">${nbDevis}</div><div class="l">Devis</div></div><div class="cc-stat"><div class="v">${nbFactures}</div><div class="l">Factures</div></div></div>
+<div class="cc-stats"><div class="cc-stat"><div class="v">${nb}</div><div class="l">Prestas</div></div><div class="cc-stat"><div class="v" style="color:var(--primary)">${fmt(ca)}</div><div class="l">CA Total</div></div><div class="cc-stat"><div class="v">${nbDevis}</div><div class="l" data-i18n="sb.devis">Devis</div></div><div class="cc-stat"><div class="v">${nbFactures}</div><div class="l">Factures</div></div></div>
 </div>`;}).join('');
 if(typeof lucide!=='undefined')lucide.createIcons();
 }
 let returnAfterClient=null;// 'rdv' or 'presta' or null
 function openClientModal(id,fromRdv){
-if(!id&&!checkLimit('clients')){showUpgradeModal('Vous avez atteint la limite de 10 clients du plan Gratuit.');return;}
+if(!id&&!checkLimit('clients')){limitReached('clients');return;}
 editCl=id||null;returnAfterClient=fromRdv?fromRdv:null;
 document.getElementById('mc-title').innerHTML=id?'Modifier <span>client</span>':'Nouveau <span>client</span>';
 if(id){const c=D.clients.find(x=>x.id===id);if(!c)return;
@@ -3283,7 +3758,7 @@ if(returnAfterClient==='rdv'||returnAfterClient==='presta'){const dest=returnAft
 else if(returnAfterClient==='devis'){returnAfterClient=null;openDevisModal();setTimeout(()=>{const h=document.getElementById('fdv-client');if(h){h.value=obj.id;const d=document.getElementById('fdv-client-display');if(d){d.textContent=obj.nom;d.style.color='var(--text)';}onDevisClientChange&&onDevisClientChange();}},100);}
 else if(returnAfterClient==='facture'){returnAfterClient=null;openFactureModal();setTimeout(()=>{const autre=document.getElementById('ffa-autre')?.checked;const hid=autre?'ffaa-client':'ffa-client';const h=document.getElementById(hid);if(h){h.value=obj.id;const d=document.getElementById(hid+'-display');if(d){d.textContent=obj.nom;d.style.color='var(--text)';}onFactureClientChange&&onFactureClientChange();}},100);}
 else{renderClients();}
-toast(editCl?'Client modifié ✓':'Client créé ✓');
+toast(editCl?t('toast.client_edit'):t('toast.client_add'));
 }
 
 // ═══════════════════════════════════════
@@ -3294,16 +3769,16 @@ let editPr=null,prSK='date',prSD=-1;
 // COLONNES PRESTATIONS
 // ═══════════════════════════════════════
 const PRESTA_COLS=[
-{id:'date',   label:'Date',       sort:'date', default:true},
-{id:'heure',  label:'Heure',      sort:null,   default:true},
-{id:'nom',    label:'Client',     sort:'nom',  default:true},
-{id:'voiture',label:'Véhicule',   sort:null,   default:true},
-{id:'type',   label:'Type',       sort:null,   default:true},
-{id:'presta', label:'Prestation', sort:null,   default:true},
-{id:'source', label:'Source',     sort:null,   default:false},
-{id:'prix',   label:'Prix',       sort:'prix', default:true},
-{id:'paiement',label:'Paiement',  sort:null,   default:false},
-{id:'regle',  label:'Réglé',      sort:null,   default:true},
+{id:'date',   key:'presta.date',       sort:'date', default:true},
+{id:'heure',  key:'presta.time',      sort:null,   default:true},
+{id:'nom',    key:'presta.client',     sort:'nom',  default:true},
+{id:'voiture',key:'presta.vehicle',   sort:null,   default:true},
+{id:'type',   key:'clients.type',       sort:null,   default:true},
+{id:'presta', key:'presta.service', sort:null,   default:true},
+{id:'source', key:'presta.source',     sort:null,   default:false},
+{id:'prix',   key:'presta.price',       sort:'prix', default:true},
+{id:'paiement',key:'presta.payment',  sort:null,   default:false},
+{id:'regle',  key:'presta.paid',      sort:null,   default:true},
 ];
 
 let prestaCols=null;
@@ -3333,7 +3808,7 @@ const items=PRESTA_COLS.map(c=>`
 <label style="display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;font-size:.83rem;color:var(--text);">
 <input type="checkbox" ${cols[c.id]?'checked':''} onchange="toggleCol('${c.id}',this.checked)"
 style="accent-color:var(--primary);width:14px;height:14px;cursor:pointer;">
-${c.label}
+${t(c.key)}
 </label>`).join('');
 menu.innerHTML=`<div style="font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;font-weight:700;">Colonnes visibles</div>${items}`;
 menu.style.display='block';
@@ -3363,9 +3838,9 @@ const cols=getPrestaCols();
 const thead=document.getElementById('pr-thead');
 if(!thead)return;
 let html=PRESTA_COLS.filter(c=>cols[c.id]).map(c=>
-c.sort?`<th onclick="sortP('${c.sort}')">${c.label} ↕</th>`:`<th>${c.label}</th>`
+c.sort?`<th onclick="sortP('${c.sort}')">${t(c.key)} ↕</th>`:`<th>${t(c.key)}</th>`
 ).join('');
-html+='<th>Actions</th>';
+html+='<th>'+t('misc.actions')+'</th>';
 thead.innerHTML=html;
 }
 
@@ -3455,7 +3930,7 @@ return `<tr>${cells}<td class="row-act"><button onclick="prestaToFacture(${x.id}
 if(typeof lucide!=='undefined')lucide.createIcons();
 }
 function prestaToFacture(pid){
-if(!checkLimit('factures')){showUpgradeModal('Vous avez atteint la limite de 5 factures du plan Gratuit.');return;}
+if(!checkLimit('factures')){limitReached('factures');return;}
 const p=D.prestations.find(x=>x.id===pid);if(!p)return;
 const cl=p.clientId?D.clients.find(x=>x.id===p.clientId):null;
 const formule=p.formuleId?D.formules.find(x=>x.id===p.formuleId):null;
@@ -3532,7 +4007,7 @@ if(cv)base+=cv.prixTTC;
 if(f)document.getElementById('fp-prix').value=base.toFixed(2);
 }
 function openPrestaModal(id){
-if(!id&&!checkLimit('prestations')){showUpgradeModal('Vous avez atteint la limite de 10 prestations du plan Gratuit.');return;}
+if(!id&&!checkLimit('prestations')){limitReached('prestations');return;}
 editPr=id||null;populateClientSelect('fp-client');populateClientSelect('fpa-client');populateFormuleSelect();populateCatVSelect();
 // Reset displays
 ['fp-client','fpa-client'].forEach(pid=>{const d=document.getElementById(pid+'-display');if(d){d.textContent='— Sélectionner un client —';d.style.color='var(--text3)';}});
@@ -3582,7 +4057,8 @@ if(client)obj.nom=client.nom;
 }
 if(editPr){const i=D.prestations.findIndex(x=>x.id===editPr);if(i>=0)D.prestations[i]=obj;}else{D.prestations.push(obj);}
 // Auto-create devis if checkbox checked (only for new prestas, standard mode)
-if(!editPr&&!isAutre&&document.getElementById('fp-creer-devis').checked){
+if(!editPr&&!isAutre&&document.getElementById('fp-creer-devis').checked&&!checkLimit('devis')){toast('Prestation créée — devis non créé : limite de devis de votre plan atteinte',true);}
+else if(!editPr&&!isAutre&&document.getElementById('fp-creer-devis').checked){
 const cl=obj.clientId?D.clients.find(x=>x.id===obj.clientId):null;
 const dvNum='DV-'+String(nid(D.devis)).padStart(4,'0');
 D.devis.push({id:nid(D.devis),numero:dvNum,date:obj.date,clientId:obj.clientId,clientNom:cl?cl.nom:'',description:obj.typePresta+(obj.voiture?' — '+obj.voiture:''),montantHT:Math.round(obj.prix/1.2*100)/100,montantTTC:obj.prix,statut:'en_attente',prestationId:obj.id});
@@ -3608,7 +4084,7 @@ D.operations.push(opEntry);
 if(frais>0)D.operations.push({id:nid(D.operations),date:obj.date||new Date().toISOString().split('T')[0],description:'Frais bancaires ('+desc+')',type:'sortie',montant:frais,categorie:'Frais bancaires',compte:'bancaire',source:'Auto'});
 }
 }
-sv();cm('m-presta');renderPrestas();renderAccueil();toast(editPr?'Prestation modifiée ✓':'Prestation ajoutée ✓');
+sv();cm('m-presta');renderPrestas();renderAccueil();toast(editPr?t('toast.presta_edit'):t('toast.presta_add'));
 if(auth.currentUser)saveResConfigData(getResConfig());
 }
 
@@ -4079,7 +4555,7 @@ else if(type==='devis'){D.devis=D.devis.filter(x=>x.id!==id);sv();renderDevis();
 else if(type==='facture'){D.factures=D.factures.filter(x=>x.id!==id);sv();renderFactures();}
 else if(type==='op'){D.operations=D.operations.filter(x=>x.id!==id);sv();renderOps();}
 else if(type==='prev'){D.previsions=D.previsions.filter(x=>x.id!==id);sv();renderPrev();}
-cm('m-confirm');toast('Supprimé ✓');
+cm('m-confirm');toast(t('toast.deleted'));
 };om('m-confirm');
 }
 
@@ -4271,7 +4747,7 @@ wrap.innerHTML=D.options.map(o=>`<label style="display:inline-flex;align-items:c
 }
 
 function openDevisModal(id){
-if(!id&&!checkLimit('devis')){showUpgradeModal('Vous avez atteint la limite de 5 devis du plan Gratuit.');return;}
+if(!id&&!checkLimit('devis')){limitReached('devis');return;}
 editDv=id||null;
 populateClientSelect('fdv-client');
 populateClientSelect('fdva-client');
@@ -4368,6 +4844,7 @@ if(editDv){const i=D.devis.findIndex(x=>x.id===editDv);if(i>=0)D.devis[i]=obj;}e
 sv();cm('m-devis');renderDevis();toast(editDv?'Devis modifié ✓':'Devis créé ✓');
 }
 function devisToFacture(dvId){
+if(!checkLimit('factures')){limitReached('factures');return;}
 const dv=D.devis.find(x=>x.id===dvId);if(!dv)return;
 const faNum='FA-'+new Date().toISOString().slice(0,10).replace(/-/g,'-')+'-'+String(nid(D.factures)).padStart(6,'0');
 D.factures.push({id:nid(D.factures),numero:faNum,date:new Date().toISOString().split('T')[0],reglement:30,clientId:dv.clientId,clientNom:dv.clientNom,objet:dv.objet,lignes:dv.lignes?[...dv.lignes]:[],remise:dv.remise||0,montantHT:dv.montantHT,montantTTC:dv.montantTTC,statut:'envoyee',devisId:dv.id});
@@ -4480,6 +4957,7 @@ if(disp)disp.textContent=fmt(final);
 }
 
 function openFactureModal(id){
+if(!id&&!checkLimit('factures')){limitReached('factures');return;}
 editFa=id||null;
 document.getElementById('mfa-title').innerHTML=id?'Modifier <span>facture</span>':'Nouvelle <span>facture</span>';
 // Reset mode
@@ -4596,6 +5074,12 @@ sv();cm('m-facture');renderFactures();toast(editFa?'Facture modifiée ✓':'Fact
 // PDF GENERATION (jsPDF)
 // ═══════════════════════════════════════
 function fmtN(n){return n.toFixed(2).replace('.',',');}
+// Nom de fichier : Type_Numéro_Entreprise_Client.pdf (lettres, chiffres, - et _ uniquement)
+function pdfFileName(type,numero,client){
+const clean=x=>(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9-]+/g,'_').replace(/^_+|_+$/g,'');
+const co=getCompany();
+return [type,clean(numero),clean(co.nomEntreprise||co.nom),clean(client)].filter(Boolean).join('_')+'.pdf';
+}
 function generateDocPDF(doc,type){
 const jsPDFClass=window.jspdf?.jsPDF||window.jsPDF;
 if(!jsPDFClass){toast('Erreur: librairie PDF non chargée.',true);return null;}
@@ -4874,14 +5358,14 @@ function generateDevisPDF(id){
 const dv=D.devis.find(x=>x.id===id);if(!dv)return;
 const pdf=generateDocPDF(dv,'devis');
 if(!pdf)return;
-pdf.save('Devis_'+dv.numero+'_CleanCarLyon_'+(dv.clientNom||'').replace(/\s/g,'_')+'.pdf');
+pdf.save(pdfFileName('Devis',dv.numero,dv.clientNom));
 toast('PDF devis téléchargé ✓');
 }
 function generateFacturePDF(id){
 const fa=D.factures.find(x=>x.id===id);if(!fa)return;
 const pdf=generateDocPDF(fa,'facture');
 if(!pdf)return;
-pdf.save('Facture_'+fa.numero+'_WashDesk_'+(fa.clientNom||'').replace(/\s/g,'_')+'.pdf');
+pdf.save(pdfFileName('Facture',fa.numero,fa.clientNom));
 toast('PDF facture téléchargé ✓');
 }
 
@@ -4933,7 +5417,7 @@ D.indispos.push({id:nid(D.indispos),from,to,motif:document.getElementById('fi-mo
 sv();renderIndispoList();renderAgenda();toast('Indisponibilité ajoutée ✓');
 document.getElementById('fi-from').value='';document.getElementById('fi-to').value='';document.getElementById('fi-motif').value='';
 }
-function delIndispo(id){D.indispos=D.indispos.filter(x=>x.id!==id);sv();renderIndispoList();renderAgenda();toast('Supprimée ✓');}
+function delIndispo(id){D.indispos=D.indispos.filter(x=>x.id!==id);sv();renderIndispoList();renderAgenda();toast(t('toast.deleted'));}
 function isDateIndispo(ds){return D.indispos.some(ind=>ds>=ind.from&&ds<=ind.to);}
 function getIndispoMotif(ds){const ind=D.indispos.find(i=>ds>=i.from&&ds<=i.to);return ind?ind.motif:'';}
 
@@ -5351,7 +5835,8 @@ c.devise=document.getElementById('ent-devise').value;
 saveAppToFirestore();
 // Mettre à jour la page de réservation aussi
 saveResConfigData(getResConfig());
-toast('Informations entreprise enregistrées ✓');
+{const sbs=document.getElementById('sb-sub');if(sbs)sbs.textContent=c.nomEntreprise||'';}
+toast(t('toast.company_saved'));
 }
 function handleLogoUpload(e){
 const file=e.target.files[0];if(!file)return;
@@ -5589,24 +6074,45 @@ const p=getPlan();
 const type=getPlanType();
 const planConfig=getCurrentPlanConfig();
 const planColors={starter:'var(--text2)',basic:'var(--cyan)',pro:'var(--gold)',proplus:'#a855f7'};
-const planLabels={starter:'Starter — Gratuit',basic:'Basic — 14,99€/mois',pro:'⭐ Pro — 24,99€/mois',proplus:'🚀 Pro+ — 34,99€/mois'};
 const el=document.getElementById('admin-content');
 if(!el)return;
-const daysLeft=p.expiresAt?Math.ceil((new Date(p.expiresAt)-new Date())/(1000*60*60*24)):null;
-const isTrial=daysLeft&&daysLeft>0&&daysLeft<=14;
+const sub=hasStripeSub();
+const st=p.subscriptionStatus;
+const isCode=p.billing==='code'&&type!=='starter';
+const label=type==='starter'?'Starter — Gratuit':`${type==='pro'?'⭐ ':type==='proplus'?'🚀 ':''}${PLAN_NAMES[type]} — ${isCode?'accès offert':priceLabel(type,p.billing)}`;
+let info='';
+if(type==='starter'){
+info=`<div style="font-size:.8rem;color:var(--text3);margin-top:4px;">Passez à un plan payant pour débloquer toutes les fonctionnalités.</div>`;
+if(p.pendingPlan&&PLAN_NAMES[p.pendingPlan])info+=`<div style="font-size:.82rem;color:var(--gold);margin-top:8px;font-weight:600;">⏳ Votre abonnement ${PLAN_NAMES[p.pendingPlan]} n'est pas encore activé : le paiement n'a pas été finalisé.</div>`;
+if(st==='expired'||st==='canceled')info+=`<div style="font-size:.8rem;color:var(--text3);margin-top:4px;">Votre précédent abonnement est terminé.</div>`;
+}else if(isCode){
+info=`<div style="font-size:.8rem;color:var(--text3);margin-top:4px;">${p.expiresAt?'Accès offert jusqu\'au '+fmtDate(p.expiresAt):'Accès offert sans limite de durée'}${p.codeUsed?' (code '+esc(p.codeUsed)+')':''}</div>`;
+}else if(st==='trialing'){
+info=`<div style="font-size:.8rem;color:var(--gold);margin-top:4px;">🎁 Essai gratuit jusqu'au ${fmtDate(p.trialEnd||p.expiresAt)} — premier prélèvement à cette date, sauf résiliation avant.</div>`;
+}else if(st==='canceling'){
+info=`<div style="font-size:.8rem;color:var(--red);margin-top:4px;">Abonnement résilié — vous gardez l'accès jusqu'au ${fmtDate(p.expiresAt)}, puis retour au plan gratuit.</div>`;
+}else if(st==='past_due'){
+info=`<div style="font-size:.82rem;color:var(--red);margin-top:4px;font-weight:600;">⚠️ Le dernier paiement a échoué. Mettez à jour votre carte pour garder votre accès.</div>`;
+}else if(p.expiresAt){
+info=`<div style="font-size:.8rem;color:var(--text3);margin-top:4px;">Prochain renouvellement : ${fmtDate(p.expiresAt)} (${p.billing==='annual'?'annuel':'mensuel'})</div>`;
+}
+let buttons='';
+if(type==='starter'&&p.pendingPlan&&PLAN_NAMES[p.pendingPlan]&&!sub){
+buttons+=`<button class="btn btn-gold" onclick="upgradeBilling=(getPlan().billing==='annual'?'annual':'monthly');startUpgradePayment('${p.pendingPlan}',this)" data-label="Finaliser mon abonnement ${PLAN_NAMES[p.pendingPlan]} →">Finaliser mon abonnement ${PLAN_NAMES[p.pendingPlan]} →</button>`;
+}
+if(sub&&st==='canceling')buttons+=`<button class="btn btn-gold" onclick="upgradeBilling='${p.billing==='annual'?'annual':'monthly'}';startUpgradePayment('${type}',this)" data-label="Réactiver mon abonnement">Réactiver mon abonnement</button>`;
+if(sub&&st==='past_due')buttons+=`<button class="btn btn-red" onclick="openStripePortal()">Mettre à jour ma carte →</button>`;
+buttons+=`<button class="btn btn-blue" onclick="showUpgradeModal()">${sub?'Changer de formule':(type==='starter'?'Choisir un plan →':'Souscrire un abonnement →')}</button>`;
+if(sub||p.stripeCustomer)buttons+=`<button class="btn btn-ghost" onclick="openStripePortal()">Factures, carte et résiliation →</button>`;
 el.innerHTML=`
 <div class="card" style="margin-bottom:16px;border-color:${planColors[type]}30;">
 <div class="card-title">⭐ Votre plan</div>
 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:8px;">
 <div>
-<div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;color:${planColors[type]};">${planLabels[type]}</div>
-${isTrial?`<div style="font-size:.8rem;color:var(--gold);margin-top:4px;">⏰ Période d'essai — ${daysLeft} jour(s) restant(s)</div>`:''}
-${p.expiresAt&&!isTrial?`<div style="font-size:.8rem;color:var(--text3);margin-top:4px;">Prochain renouvellement : ${new Date(p.expiresAt).toLocaleDateString('fr-FR')}</div>`:''}
-${type==='starter'?`<div style="font-size:.8rem;color:var(--text3);margin-top:4px;">Passez à un plan payant pour débloquer toutes les fonctionnalités</div>`:''}
+<div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;color:${planColors[type]};">${label}</div>
+${info}
 </div>
-<div style="display:flex;gap:10px;flex-wrap:wrap;">
-${type==='starter'?`<button class="btn btn-blue" onclick="window.location.href='index.html#upgrade'">Choisir un plan →</button>`:`<button class="btn btn-blue" onclick="openStripePortal()">Gérer mon abonnement →</button>`}
-</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;">${buttons}</div>
 </div>
 </div>
 
@@ -5618,7 +6124,7 @@ ${type==='starter'?`<button class="btn btn-blue" onclick="window.location.href='
 <div class="card-grid" style="margin-bottom:16px;">
 <div class="card">
 <div class="card-title">💳 Facturation</div>
-${type==='starter'?'<p style="font-size:.83rem;color:var(--text3);margin-top:8px;">Aucune facturation — plan gratuit.</p>':`<p style="font-size:.83rem;color:var(--text3);margin-top:8px;">Vos factures sont disponibles sur votre espace Stripe. Pour toute question : <a href="mailto:contact@washdesk.fr" style="color:var(--primary);">contact@washdesk.fr</a></p>`}
+${!sub&&!p.stripeCustomer?'<p style="font-size:.83rem;color:var(--text3);margin-top:8px;">Aucune facturation en cours.</p>':`<p style="font-size:.83rem;color:var(--text3);margin-top:8px;">Vos factures, votre carte et la résiliation se gèrent dans « Factures, carte et résiliation ». Pour toute question : <a href="mailto:contact@washdesk.fr" style="color:var(--primary);">contact@washdesk.fr</a></p>`}
 </div>
 
 <div class="card">
@@ -5655,7 +6161,7 @@ try{
 toast('Ouverture du portail Stripe...');
 const resp=await fetch(FUNCTIONS_BASE+'/createPortalSession',{
 method:'POST',
-headers:{'Content-Type':'application/json'},
+headers:await fnHeaders(),
 body:JSON.stringify({uid,returnUrl:window.location.href})
 });
 const data=await resp.json();
@@ -5672,64 +6178,22 @@ await openStripePortal();
 async function activatePlan(){
 const code=document.getElementById('admin-code').value.trim().toUpperCase();
 if(!code){toast('Entrez un code',true);return;}
+if(!auth.currentUser){toast('Non connecté',true);return;}
 const btn=document.querySelector('[onclick="activatePlan()"]');
 if(btn){btn.disabled=true;btn.textContent='Vérification...';}
 try{
-// Vérifier le code dans Firestore
-const snap=await db.collection('access_codes').doc(code).get();
-if(!snap.exists){
-toast('Code invalide ou inexistant',true);
-if(btn){btn.disabled=false;btn.textContent='Activer';}
-return;
-}
-const codeData=snap.data();
-// Vérifications
-if(!codeData.active){toast('Ce code a été désactivé',true);if(btn){btn.disabled=false;btn.textContent='Activer';}return;}
-if(codeData.maxUses>0&&(codeData.usedCount||0)>=codeData.maxUses){toast('Ce code a déjà été utilisé le nombre maximum de fois',true);if(btn){btn.disabled=false;btn.textContent='Activer';}return;}
-const uid=auth.currentUser?.uid;
-const email=auth.currentUser?.email;
-if(!uid){toast('Non connecté',true);return;}
-// Vérifier si déjà utilisé par cet utilisateur
-if((codeData.usedBy||[]).includes(email)){toast('Vous avez déjà utilisé ce code',true);if(btn){btn.disabled=false;btn.textContent='Activer';}return;}
-// Calculer la date d'expiration
-const expiresAt=codeData.duree>0
-?new Date(Date.now()+codeData.duree*24*3600000).toISOString()
-:null;
-// Activer le plan localement
-const planData={
-type:codeData.plan,
-activatedAt:new Date().toISOString(),
-expiresAt,
-billing:'code',
-codeUsed:code
-};
-APP.plan={...APP.plan,...planData};
-// Mettre à jour Firestore utilisateur — écrire dans planData ET champs séparés
-await db.collection('users_profiles').doc(uid).update({
-plan:codeData.plan,
-planData,
-expiresAt,
-subscriptionStatus:'active',
-billing:'code',
-codeUsed:code,
-updatedAt:new Date().toISOString()
-});
-saveAppToFirestore();
-// Incrémenter le compteur du code
-await db.collection('access_codes').doc(code).update({
-usedCount:(codeData.usedCount||0)+1,
-usedBy:[...(codeData.usedBy||[]),email]
-});
-// Rafraîchir
+// Le serveur vérifie le code (validité, nombre d'utilisations…) et active le plan
+const r=await callFn('redeemAccessCode',{code});
+if(!r.success)throw new Error(r.error||'Code invalide');
+APP.plan={...APP.plan,type:r.plan,expiresAt:r.expiresAt||null,billing:'code',codeUsed:code,subscriptionStatus:'active',activatedAt:new Date().toISOString()};
 showPlanBadge();
 document.getElementById('admin-code').value='';
 if(btn){btn.disabled=false;btn.textContent='Activer';}
 const planLabels={basic:'Basic',pro:'Pro',proplus:'Pro+'};
-toast('🎉 Plan '+planLabels[codeData.plan]+' activé !'+(expiresAt?' jusqu\'au '+new Date(expiresAt).toLocaleDateString('fr-FR'):''));
-// Recharger la page admin
+toast('🎉 Plan '+(planLabels[r.plan]||r.plan)+' activé !'+(r.expiresAt?' jusqu\'au '+new Date(r.expiresAt).toLocaleDateString('fr-FR'):''));
 renderAdmin();
 }catch(e){
-toast('Erreur : '+e.message,true);
+toast(e.message,true);
 if(btn){btn.disabled=false;btn.textContent='Activer';}
 }
 }
@@ -5755,7 +6219,7 @@ APP.resConfig={...APP.resConfig,...config};
 // Save to Firestore with full formule details for public page
 if(auth.currentUser&&config.slug){
 const formulesDetails=D.formules.filter(f=>config.formuleIds.includes(f.id)).map(f=>({id:f.id,nom:f.nom,prixTTC:f.prixTTC,description:f.description||'',duree:f.duree||0}));
-db.collection('reservations_config').doc(auth.currentUser.uid).set({...config,uid:auth.currentUser.uid,updatedAt:new Date().toISOString(),company:{nomEntreprise:getCompany().nomEntreprise,tel:getCompany().tel,email:getCompany().email,adresse:getCompany().adresse,logo:getCompany().logo},formules:formulesDetails});
+saveResConfigData(config);
 }
 toast('Configuration enregistrée ✓');
 updateResUrl();
@@ -5876,8 +6340,9 @@ toast('Mentions légales enregistrées ✓');
 // POP-UP BIENVENUE
 // ═══════════════════════════════════════
 function checkWelcomePopup(){
-const key='washdesk_welcome_shown_'+auth.currentUser?.uid;
-if(sessionStorage.getItem(key))return;
+// Une seule fois par compte (mémorisé dans Firestore), jamais pour un compte déjà utilisé
+if(APP.onboarding.welcomeSeen)return;
+if(D.prestations.length||D.clients.length){APP.onboarding.welcomeSeen=true;saveAppToFirestore();return;}
 // Charger le message depuis Firestore admin
 db.collection('admin_popups').where('type','==','welcome').where('active','==',true).limit(1).get()
 .then(snap=>{
@@ -5893,8 +6358,7 @@ document.getElementById('welcome-popup').style.display='flex';
 }
 function closeWelcomePopup(){
 document.getElementById('welcome-popup').style.display='none';
-const key='washdesk_welcome_shown_'+auth.currentUser?.uid;
-sessionStorage.setItem(key,'1');
+APP.onboarding.welcomeSeen=true;saveAppToFirestore();
 // Lancer l'onboarding après fermeture du popup
 checkAndLaunchOnboarding();
 }
@@ -5915,8 +6379,8 @@ const d=doc.data();
 // Vérifier si ciblé pour ce plan
 if(d.plans&&!d.plans.includes(planType))return;
 // Vérifier si déjà vu
-const seenKey='popup_seen_'+doc.id+'_'+auth.currentUser.uid;
-const seenCount=parseInt(sessionStorage.getItem(seenKey)||'0');
+APP.onboarding.popupsSeen=APP.onboarding.popupsSeen||{};
+const seenCount=APP.onboarding.popupsSeen[doc.id]||0;
 const maxTimes=d.maxTimes||1;
 if(seenCount>=maxTimes)return;
 // Vérifier période
@@ -5926,7 +6390,7 @@ if(d.endDate&&new Date()>new Date(d.endDate))return;
 document.getElementById('admin-popup-title').textContent=d.title||'Information WashDesk';
 document.getElementById('admin-popup-msg').textContent=d.message||'';
 document.getElementById('admin-popup').style.display='flex';
-sessionStorage.setItem(seenKey,String(seenCount+1));
+APP.onboarding.popupsSeen[doc.id]=seenCount+1;saveAppToFirestore();
 });
 }catch(e){console.warn('Admin popups:',e);}
 }
@@ -5946,7 +6410,7 @@ updateStripeConnectUI(status);
 if(status==='pending'){
 try{
 const resp=await fetch(FUNCTIONS_BASE+'/checkConnectStatus',{
-method:'POST',headers:{'Content-Type':'application/json'},
+method:'POST',headers:await fnHeaders(),
 body:JSON.stringify({uid})
 });
 const result=await resp.json();
@@ -5973,11 +6437,9 @@ async function disconnectStripe(){
 if(!confirm('Êtes-vous sûr de vouloir déconnecter votre compte Stripe ? Les paiements en ligne seront désactivés.'))return;
 if(!auth.currentUser)return;
 try{
-await db.collection('users_profiles').doc(auth.currentUser.uid).update({
-stripeConnectAccountId:null,
-stripeConnectStatus:'not_connected',
-updatedAt:new Date().toISOString()
-});
+const r=await callFn('disconnectConnect');
+if(!r.success)throw new Error(r.error||'Déconnexion impossible');
+APP.stripeConnectStatus='not_connected';APP.stripeConnectAccountId=null;
 toast('Compte Stripe déconnecté');
 // Rafraîchir l'affichage
 document.getElementById('sc-active').style.display='none';
@@ -5993,7 +6455,7 @@ const appUrl=window.location.href.split('?')[0];
 try{
 toast('Connexion à Stripe...');
 const resp=await fetch(FUNCTIONS_BASE+'/createConnectAccount',{
-method:'POST',headers:{'Content-Type':'application/json'},
+method:'POST',headers:await fnHeaders(),
 body:JSON.stringify({uid,email,returnUrl:appUrl+'?stripe_connect=success',refreshUrl:appUrl+'?stripe_connect=refresh'})
 });
 const data=await resp.json();
@@ -6013,12 +6475,12 @@ toast('✓ Compte Stripe connecté ! Vérification en cours...');
 setTimeout(async()=>{
 if(auth.currentUser){
 const resp=await fetch(FUNCTIONS_BASE+'/checkConnectStatus',{
-method:'POST',headers:{'Content-Type':'application/json'},
+method:'POST',headers:await fnHeaders(),
 body:JSON.stringify({uid:auth.currentUser.uid})
 });
 const data=await resp.json();
 if(data.status==='active'){
-await db.collection('users_profiles').doc(auth.currentUser.uid).update({stripeConnectStatus:'active'});
+APP.stripeConnectStatus='active';
 updateStripeConnectUI('active');
 toast('🎉 Stripe activé ! Vos clients peuvent payer en ligne.');
 }else{
@@ -6343,6 +6805,49 @@ saveResConfigData(config);
 toast('✓ Modifications enregistrées !');
 }
 
+// ─── Adresse (slug) de la page de réservation ───
+// Un slug appartient à un seul compte : il est réservé dans slugs/{slug}
+// (premier arrivé, premier servi), en même temps que la configuration.
+let _resSlugSaved=null; // slug actuellement enregistré dans la configuration Firestore
+const SLUG_RE=/^[a-z0-9-]{3,40}$/;
+async function writeResConfig(payload){
+const uid=auth.currentUser.uid;
+const ref=db.collection('reservations_config').doc(uid);
+const slug=(payload.slug||'').trim();
+if(!slug||slug===_resSlugSaved){await ref.set(payload);_resSlugSaved=slug||_resSlugSaved;return;}
+const keepOld=msg=>{
+toast(msg,true);
+payload={...payload,slug:_resSlugSaved||''};
+APP.resConfig.slug=_resSlugSaved||'';
+const inp=document.getElementById('res-slug');if(inp)inp.value=_resSlugSaved||'';
+if(typeof updateResUrl==='function')updateResUrl();
+return ref.set(payload);
+};
+if(!SLUG_RE.test(slug))return keepOld('Lien de réservation : 3 à 40 caractères (minuscules, chiffres, tirets).');
+const slugRef=db.collection('slugs').doc(slug);
+const ss=await slugRef.get();
+if(ss.exists&&ss.data().uid!==uid)return keepOld('Le lien « '+slug+' » est déjà utilisé par un autre professionnel. Choisissez-en un autre.');
+const b=db.batch();
+b.set(ref,payload);
+if(!ss.exists)b.set(slugRef,{uid,createdAt:new Date().toISOString()});
+// Libérer l'ancien slug s'il nous appartient
+if(_resSlugSaved&&_resSlugSaved!==slug){
+try{const old=await db.collection('slugs').doc(_resSlugSaved).get();if(old.exists&&old.data().uid===uid)b.delete(old.ref);}catch(e){}
+}
+await b.commit();
+_resSlugSaved=slug;
+}
+// Au chargement : réserve le slug déjà utilisé s'il ne l'est pas encore (anciens comptes)
+async function claimSavedSlug(uid,slug){
+_resSlugSaved=slug||'';
+if(!slug||!SLUG_RE.test(slug))return;
+try{
+const ref=db.collection('slugs').doc(slug);
+const ss=await ref.get();
+if(!ss.exists)await ref.set({uid,createdAt:new Date().toISOString()});
+else if(ss.data().uid!==uid)console.warn('Slug '+slug+' déjà réservé par un autre compte');
+}catch(e){console.warn('claimSavedSlug:',e);}
+}
 function saveResConfigData(config){
 APP.resConfig={...APP.resConfig,...config};
 if(auth.currentUser){
@@ -6350,10 +6855,11 @@ if(auth.currentUser){
 const formulesDetails=D.formules.filter(f=>(config.formuleIds||[]).includes(f.id)).map(f=>({id:f.id,nom:f.nom,prixTTC:f.prixTTC,description:f.description||'',duree:f.duree||0}));
 const optionsDetails=D.options.filter(o=>(config.optionIds||[]).includes(o.id)).map(o=>({id:o.id,nom:o.nom,prixTTC:o.prixTTC,description:o.description||''}));
 const company=getCompany();
-db.collection('reservations_config').doc(auth.currentUser.uid).set({
+writeResConfig({
 ...config,
 uid:auth.currentUser.uid,
-active:config.active!==false,
+// La page publique ne peut être en ligne qu'avec le plan Pro+
+active:config.active!==false&&isProPlus(),
 updatedAt:new Date().toISOString(),
 company:{nomEntreprise:company.nomEntreprise,tel:company.tel,email:company.email,adresse:company.adresse,logo:company.logo||null},
 formules:formulesDetails,
@@ -6362,7 +6868,7 @@ options:optionsDetails,
 indispos:D.indispos.map(i=>({from:i.from,to:i.to,motif:i.motif||''})),
 // Jours déjà occupés (prestations confirmées)
 busyDates:D.prestations.filter(p=>p.date&&p.statut!=='annule').map(p=>({date:p.date,heure:p.heure||''}))
-},{merge:false}).catch(e=>console.warn('saveResConfig:',e));
+}).catch(e=>console.warn('saveResConfig:',e));
 }
 updateResUrl();
 }
@@ -6416,26 +6922,33 @@ el.innerHTML=`<table style="width:100%"><thead><tr>
 <th style="text-align:left;padding:8px 0;font-size:.7rem;color:var(--text3);">Statut</th>
 <th></th>
 </tr></thead><tbody>${demandes.map(d=>{
-const statusColor={en_attente:'var(--gold)',confirmee:'var(--green)',refusee:'var(--red)'}[d.statut]||'var(--text3)';
-const statusLabel={en_attente:'⏳ En attente',confirmee:'✅ Confirmée',refusee:'❌ Refusée'}[d.statut]||d.statut;
+const statusColor={en_attente:'var(--gold)',payee:'var(--green)',confirmee:'var(--green)',refusee:'var(--red)'}[d.statut]||'var(--text3)';
+const statusLabel={en_attente:'⏳ En attente',payee:'💳 Payée — à confirmer',confirmee:'✅ Confirmée',refusee:'❌ Refusée'}[d.statut]||esc(d.statut);
+const did=esc(d.id);
 return `<tr>
-<td style="padding:8px 0;"><strong>${d.nomClient||'—'}</strong><div style="font-size:.75rem;color:var(--text3);">${d.email||''} ${d.telephone||''}</div></td>
-<td style="padding:8px 0;font-size:.83rem;">${d.formule||'—'}<div style="font-size:.73rem;color:var(--text3);">${d.vehicule||''}</div></td>
-<td style="padding:8px 0;font-size:.83rem;">${d.dateSouhaitee||'—'} ${d.heureSouhaitee||''}</td>
+<td style="padding:8px 0;"><strong>${esc(d.nomClient||'—')}</strong><div style="font-size:.75rem;color:var(--text3);">${esc(d.email)} ${esc(d.telephone)}</div></td>
+<td style="padding:8px 0;font-size:.83rem;">${esc(d.formule||'—')}<div style="font-size:.73rem;color:var(--text3);">${esc(d.vehicule)}</div></td>
+<td style="padding:8px 0;font-size:.83rem;">${esc(d.dateSouhaitee||'—')} ${esc(d.heureSouhaitee)}</td>
 <td style="padding:8px 0;"><span style="color:${statusColor};font-size:.8rem;font-weight:600;">${statusLabel}</span></td>
 <td style="padding:8px 0;">
-${d.statut==='en_attente'?`<div style="display:flex;gap:6px;">
-<button class="btn btn-green" onclick="confirmerDemande('${d.id}','${d.uid}','${d.nomClient}','${d.email}','${d.formule}','${d.dateSouhaitee}','${d.heureSouhaitee}')">✅ Confirmer</button>
-<button class="btn btn-red" onclick="refuserDemande('${d.id}')">❌ Refuser</button>
+${d.statut==='en_attente'||d.statut==='payee'?`<div style="display:flex;gap:6px;">
+<button class="btn btn-green" onclick="confirmerDemande('${did}')">✅ Confirmer</button>
+<button class="btn btn-red" onclick="refuserDemande('${did}')">❌ Refuser</button>
 </div>`:''}
 </td>
 </tr>`;}).join('')}</tbody></table>`;
 }catch(e){el.innerHTML='<p style="color:var(--text3);font-size:.83rem;">Erreur de chargement des demandes</p>';}
 }
-async function confirmerDemande(id,uid,nom,email,formule,date,heure){
-// Récupérer la demande complète
+async function confirmerDemande(id){
+// Toutes les infos sont relues dans la demande (jamais passées par le HTML)
 const demandeSnap=await db.collection('reservations_demandes').doc(id).get();
+if(!demandeSnap.exists){toast('Demande introuvable',true);return;}
 const demande=demandeSnap.data()||{};
+const nom=String(demande.nomClient||((demande.prenom||'')+' '+(demande.nom||'')).trim()||'Client');
+const email=String(demande.email||'');
+const formule=String(demande.formule||'');
+const date=String(demande.dateSouhaitee||'');
+const heure=String(demande.heureSouhaitee||'');
 const isPaid=demande.statut==='payee'||demande.paid===true;
 await db.collection('reservations_demandes').doc(id).update({statut:'confirmee',confirmedAt:new Date().toISOString()});
 
@@ -6522,13 +7035,8 @@ loadDemandesReservation();
 // FEATURE REQUEST & AIDE
 // ═══════════════════════════════════════
 function openFeatureRequest(){
-const co=getCompany();
-document.getElementById('fr-nom').value=co.prenom?co.prenom+' '+(co.nomFamille||''):'';
-document.getElementById('fr-email').value=co.email||'';
-document.getElementById('fr-titre').value='';
-document.getElementById('fr-desc').value='';
-document.getElementById('fr-success').style.display='none';
-document.getElementById('fr-err').textContent='';
+const t1=document.getElementById('fr-titre'),t2=document.getElementById('fr-desc');
+if(t1)t1.value='';if(t2)t2.value='';
 om('m-feature-request');
 }
 async function submitFeatureRequest(){
@@ -6891,31 +7399,43 @@ lines.push('END:VCALENDAR');
 return lines.join('\r\n');
 }
 
+// Rappels utiles liés à l'abonnement (une fois par session)
+function remindPlanStatus(){
+if(window.__stripeReturn||sessionStorage.getItem('washdesk_plan_reminded'))return;
+const p=getPlan();
+if(p.subscriptionStatus==='past_due')toast('⚠️ Le paiement de votre abonnement a échoué : mettez à jour votre carte dans « Mon abonnement ».',true);
+else if(getPlanType()==='starter'&&p.pendingPlan&&PLAN_NAMES[p.pendingPlan]&&!hasStripeSub())toast('⏳ Votre abonnement '+PLAN_NAMES[p.pendingPlan]+' n\'est pas encore activé — finalisez-le dans « Mon abonnement ».');
+else return;
+sessionStorage.setItem('washdesk_plan_reminded','1');
+}
 // Détecter retour depuis Stripe Checkout
 async function checkStripeReturn(){
 const params=new URLSearchParams(window.location.search);
 const success=params.get('stripe_success');
 const cancel=params.get('stripe_cancel');
-const plan=params.get('plan');
-const uid=params.get('uid')||(auth.currentUser?.uid);
+if(!success&&!cancel)return;
 window.history.replaceState({},'',window.location.pathname);
 sessionStorage.removeItem('washdesk_pending_checkout');
-if(success&&plan){
-const planData={type:plan,activatedAt:new Date().toISOString(),expiresAt:null,billing:'monthly'};
-APP.plan={...APP.plan,...planData};saveAppToFirestore();
-if(uid){
+if(cancel){window.__stripeReturn=true;setTimeout(()=>toast('Paiement annulé — vous restez sur votre plan actuel.',true),300);return;}
+window.__stripeReturn=true;
+// Le plan est activé par le webhook Stripe côté serveur : on attend sa confirmation
+// (on ne fait jamais confiance au paramètre ?plan= de l'URL, modifiable par n'importe qui)
+setTimeout(()=>toast('✓ Paiement reçu — activation de votre abonnement…'),400);
+for(let i=0;i<20&&!auth.currentUser;i++)await new Promise(r=>setTimeout(r,500));
+if(!auth.currentUser)return;
+for(let i=0;i<15;i++){
 try{
-await db.collection('users_profiles').doc(uid).update({
-plan,billing:'monthly',pendingPlan:null,
-subscriptionStatus:'active',updatedAt:new Date().toISOString()
-});
-}catch(e){console.warn('Firestore plan update:',e);}
+const snap=await db.collection('users_profiles').doc(auth.currentUser.uid).get();
+const d=snap.data()||{};
+if(d.plan&&d.plan!=='starter'&&d.stripeSubscriptionId&&!d.pendingPlan&&['active','trialing'].includes(d.subscriptionStatus)){
+applyPlanFromProfile(d);refreshPlanUI();
+toast('🎉 Abonnement '+(PLAN_NAMES[d.plan]||d.plan)+' activé !'+(d.subscriptionStatus==='trialing'?' Essai gratuit jusqu\'au '+fmtDate(d.trialEnd||d.expiresAt)+'.':''));
+return;
 }
-showPlanBadge();
-setTimeout(()=>toast('🎉 Abonnement '+plan.toUpperCase()+' activé !'),500);
-}else if(cancel){
-setTimeout(()=>toast('Paiement annulé — vous êtes sur le plan Starter.',true),300);
+}catch(e){console.warn('checkStripeReturn:',e);}
+await new Promise(r=>setTimeout(r,2000));
 }
+toast('Paiement reçu. L\'activation peut prendre une minute : rechargez la page si besoin.',true);
 }
 
 // ═══════════════════════════════════════
@@ -6930,10 +7450,13 @@ const prio=document.getElementById('fr-prio').value;
 if(!titre||!desc){toast('Titre et description obligatoires',true);return;}
 const user=auth.currentUser;
 try{
-await db.collection('feature_requests').add({
-titre,description:desc,priorite:prio,
-uid:user?.uid,email:user?.email,
-createdAt:new Date().toISOString(),statut:'nouveau'
+await db.collection('contact_messages').add({
+nom:getCompany().nomEntreprise||user?.email||'Utilisateur',
+email:user?.email||'',
+sujet:'[Idée] '+titre+' ('+prio+')',
+message:desc,
+type:'feature_request',uid:user?.uid||null,
+createdAt:new Date().toISOString(),lu:false,source:'app'
 });
 cm('m-feature-request');
 document.getElementById('fr-titre').value='';
@@ -6977,12 +7500,12 @@ if(theme==='light'){
 body.classList.add('light-mode');
 if(sunIcon)sunIcon.style.display='block';
 if(moonIcon)moonIcon.style.display='none';
-if(label)label.textContent='Mode sombre';
+if(label)label.textContent=t('sb.theme_dark');
 }else{
 body.classList.remove('light-mode');
 if(sunIcon)sunIcon.style.display='none';
 if(moonIcon)moonIcon.style.display='block';
-if(label)label.textContent='Mode clair';
+if(label)label.textContent=t('sb.theme_light');
 }
 localStorage.setItem('washdesk_theme',theme);
 // Refresh Chart.js charts if any

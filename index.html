@@ -2,6 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com https://assets.calendly.com https://client.crisp.chat https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://assets.calendly.com https://client.crisp.chat; font-src 'self' data: https://fonts.gstatic.com https://client.crisp.chat; img-src 'self' data: blob: https:; media-src 'self' data: https:; connect-src 'self' https: wss:; frame-src https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<style id="wd-anti-frame">html{display:none!important}</style>
+<script>/* Anti-clickjacking : la page refuse d'être affichée dans le cadre d'un autre site */
+if(window.self===window.top){var wdaf=document.getElementById('wd-anti-frame');if(wdaf)wdaf.parentNode.removeChild(wdaf);}else{try{window.top.location=window.self.location.href;}catch(e){}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <!-- ═══ SEO PRIMAIRE ═══ -->
@@ -94,12 +98,12 @@
   ]
 }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js" integrity="sha384-G436+Z2nlA8+PNoeRvWdxKbvOf8E/y+lYxqht2iBwNHTQDV5CJr3+AGVj8fGZi5t" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js" integrity="sha384-cVMg8E3QFwTvGCDuK+ET4PD341jF3W8nO1auiXfuZNQkzbUUiBGLsIQUE+b1mxws" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -842,8 +846,20 @@ html{font-size:13.5px;}
 .sync-done{background:var(--green);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:8px;font-weight:500;}
 @media(max-width:800px){.sync-bar{left:0;}}
 @media(max-width:768px){.ld-nav-links{display:none;}.ld-feat-grid{grid-template-columns:1fr;}.ld-price-grid{grid-template-columns:1fr;}.ld-mock-stats{grid-template-columns:repeat(2,1fr);}.plan-grid{grid-template-columns:1fr;}.ld-footer{flex-direction:column;text-align:center;}.register-right-panel{display:none;}}
+
+.lang-opt{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;background:none;border:none;color:rgba(255,255,255,.8);font-family:inherit;font-size:.84rem;cursor:pointer;transition:background .15s;text-align:left;}
+.lang-opt:hover{background:rgba(255,255,255,.08);}
+.lang-opt.active{color:#fff;font-weight:600;background:rgba(255,255,255,.1);}
+
+/* Correctif mobile : grilles de prix et de formules */
+@media(max-width:1000px){.ld-price-grid,.plan-grid{grid-template-columns:repeat(2,1fr)!important;}}
+@media(max-width:620px){.ld-price-grid,.plan-grid{grid-template-columns:1fr!important;}
+#screen-register>div{padding:12px!important;}#screen-register>div>div:last-child{padding:22px 18px!important;}
+#screen-register [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important;}
+#lang-selector{bottom:12px!important;left:12px!important;}#lang-label{display:none;}}
+.ld-mockup{overflow-x:clip;}.ld-mock-glow{max-width:100%;}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
 <link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
 <script src="https://assets.calendly.com/assets/external/widget.js" type="text/javascript" async></script>
 <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="c15dcde5-dc59-4ae8-b31e-0619852162c5";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
@@ -869,6 +885,93 @@ window.addEventListener('error', function(e){
 // Variables partagées déclarées tôt (évite les erreurs TDZ si utilisées avant le script principal)
 var regSelectedPlan = 'starter';
 var regBilling = 'monthly';
+// ═══════════════════════════════════════
+// SYSTÈME MULTILINGUE
+// ═══════════════════════════════════════
+const LANGS={
+fr:{flag:'🇫🇷',label:'Français'},
+en:{flag:'🇺🇸',label:'English'},
+es:{flag:'🇪🇸',label:'Español'},
+it:{flag:'🇮🇹',label:'Italiano'},
+de:{flag:'🇩🇪',label:'Deutsch'},
+pt:{flag:'🇧🇷',label:'Português'},
+ar:{flag:'🇸🇦',label:'العربية'},
+zh:{flag:'🇨🇳',label:'中文'},
+};
+
+const I18N={
+'nav.features':{fr:'Fonctionnalités',en:'Features',es:'Funciones',it:'Funzionalità',de:'Funktionen',pt:'Recursos',ar:'المميزات',zh:'功能'},
+'nav.pricing':{fr:'Tarifs',en:'Pricing',es:'Precios',it:'Prezzi',de:'Preise',pt:'Preços',ar:'الأسعار',zh:'价格'},
+'nav.faq':{fr:'FAQ',en:'FAQ',es:'FAQ',it:'FAQ',de:'FAQ',pt:'FAQ',ar:'الأسئلة',zh:'常见问题'},
+'nav.login':{fr:'Se connecter',en:'Log in',es:'Iniciar sesión',it:'Accedi',de:'Anmelden',pt:'Entrar',ar:'تسجيل الدخول',zh:'登录'},
+'nav.start':{fr:'Commencer gratuitement',en:'Start for free',es:'Empezar gratis',it:'Inizia gratis',de:'Kostenlos starten',pt:'Começar grátis',ar:'ابدأ مجاناً',zh:'免费开始'},
+'hero.label':{fr:'Logiciel de gestion pour laveurs auto professionnels',en:'Management software for professional car washers',es:'Software de gestión para lavaderos de coches',it:'Software gestionale per autolavaggi professionali',de:'Verwaltungssoftware für Autowäscher',pt:'Software de gestão para lavadores de automóveis',ar:'برنامج إدارة لغسيل السيارات',zh:'专业洗车管理软件'},
+'hero.title1':{fr:'Finies les feuilles Excel.',en:'No more spreadsheets.',es:'Adiós a las hojas de cálculo.',it:'Basta fogli Excel.',de:'Schluss mit Excel.',pt:'Chega de planilhas.',ar:'وداعاً لجداول Excel.',zh:'告别Excel表格。'},
+'hero.title2':{fr:'Gérez votre lavage auto',en:'Manage your car wash',es:'Gestiona tu lavadero',it:'Gestisci il tuo autolavaggio',de:'Verwalten Sie Ihre Autowäsche',pt:'Gerencie seu lava-rápido',ar:'أدر عمل غسيل سيارتك',zh:'管理您的洗车业务'},
+'hero.title3':{fr:'comme un vrai pro.',en:'like a real pro.',es:'como un verdadero profesional.',it:'come un vero professionista.',de:'wie ein echter Profi.',pt:'como um verdadeiro profissional.',ar:'كالمحترفين.',zh:'像真正的专业人士。'},
+'hero.sub':{fr:'Clients, prestations, devis, factures, agenda et statistiques — tout en un seul endroit.',en:'Clients, services, quotes, invoices, calendar and stats — all in one place.',es:'Clientes, servicios, presupuestos, facturas, agenda y estadísticas — todo en un lugar.',it:'Clienti, servizi, preventivi, fatture, agenda e statistiche — tutto in un posto.',de:'Kunden, Leistungen, Angebote, Rechnungen, Kalender und Statistiken — alles an einem Ort.',pt:'Clientes, serviços, orçamentos, faturas, agenda e estatísticas — tudo num só lugar.',ar:'العملاء والخدمات والعروض والفواتير والتقويم والإحصائيات — كل شيء في مكان واحد.',zh:'客户、服务、报价、发票、日历和统计数据——一切尽在一处。'},
+'hero.cta1':{fr:'Commencer gratuitement',en:'Start for free',es:'Empezar gratis',it:'Inizia gratis',de:'Kostenlos starten',pt:'Começar grátis',ar:'ابدأ مجاناً',zh:'免费开始'},
+'hero.cta2':{fr:'Voir les fonctionnalités',en:'See features',es:'Ver funciones',it:'Vedi le funzionalità',de:'Funktionen ansehen',pt:'Ver recursos',ar:'رؤية المميزات',zh:'查看功能'},
+'pricing.monthly':{fr:'Mensuel',en:'Monthly',es:'Mensual',it:'Mensile',de:'Monatlich',pt:'Mensal',ar:'شهري',zh:'月付'},
+'pricing.annual':{fr:'Annuel',en:'Annual',es:'Anual',it:'Annuale',de:'Jährlich',pt:'Anual',ar:'سنوي',zh:'年付'},
+'pricing.offered':{fr:'1 mois offert',en:'1 month free',es:'1 mes gratis',it:'1 mese gratis',de:'1 Monat gratis',pt:'1 mês grátis',ar:'شهر مجاني',zh:'赠送1个月'},
+'pricing.trial':{fr:'14 jours gratuits',en:'14-day free trial',es:'14 días gratis',it:'14 giorni gratis',de:'14 Tage kostenlos',pt:'14 dias grátis',ar:'14 يوم مجاناً',zh:'14天免费'},
+'faq.title':{fr:'Questions fréquentes',en:'Frequently asked questions',es:'Preguntas frecuentes',it:'Domande frequenti',de:'Häufig gestellte Fragen',pt:'Perguntas frequentes',ar:'الأسئلة الشائعة',zh:'常见问题'},
+'cta.title':{fr:'Prêt à professionnaliser votre activité ?',en:'Ready to professionalize your business?',es:'¿Listo para profesionalizar tu negocio?',it:'Pronto a professionalizzare la tua attività?',de:'Bereit, Ihr Geschäft zu professionalisieren?',pt:'Pronto para profissionalizar seu negócio?',ar:'هل أنت مستعد لتطوير عملك؟',zh:'准备好让您的业务专业化了吗？'},
+'cta.btn':{fr:'Démarrer gratuitement',en:'Start for free',es:'Empezar gratis',it:'Inizia gratis',de:'Kostenlos starten',pt:'Começar grátis',ar:'ابدأ مجاناً',zh:'免费开始'},
+'login.title':{fr:'Bon retour !',en:'Welcome back!',es:'¡Bienvenido!',it:'Bentornato!',de:'Willkommen zurück!',pt:'Bem-vindo!',ar:'مرحباً بعودتك!',zh:'欢迎回来！'},
+'login.btn':{fr:'Se connecter',en:'Log in',es:'Iniciar sesión',it:'Accedi',de:'Anmelden',pt:'Entrar',ar:'تسجيل الدخول',zh:'登录'},
+'login.google':{fr:'Continuer avec Google',en:'Continue with Google',es:'Continuar con Google',it:'Continua con Google',de:'Mit Google fortfahren',pt:'Continuar com Google',ar:'المتابعة مع Google',zh:'使用Google继续'},
+'login.forgot':{fr:'Mot de passe oublié ?',en:'Forgot password?',es:'¿Olvidaste tu contraseña?',it:'Password dimenticata?',de:'Passwort vergessen?',pt:'Esqueceu a senha?',ar:'نسيت كلمة المرور؟',zh:'忘记密码？'},
+'login.signup':{fr:'Créer un compte',en:'Create an account',es:'Crear una cuenta',it:'Crea un account',de:'Konto erstellen',pt:'Criar uma conta',ar:'إنشاء حساب',zh:'创建账户'},
+'register.title':{fr:'Créer mon compte',en:'Create my account',es:'Crear mi cuenta',it:'Crea il mio account',de:'Mein Konto erstellen',pt:'Criar minha conta',ar:'إنشاء حسابي',zh:'创建我的账户'},
+'register.btn':{fr:'🚀 Créer mon compte',en:'🚀 Create my account',es:'🚀 Crear mi cuenta',it:'🚀 Crea il mio account',de:'🚀 Konto erstellen',pt:'🚀 Criar minha conta',ar:'🚀 إنشاء حسابي',zh:'🚀 创建我的账户'},
+'register.login':{fr:'Déjà un compte ?',en:'Already have an account?',es:'¿Ya tienes una cuenta?',it:'Hai già un account?',de:'Bereits ein Konto?',pt:'Já tem uma conta?',ar:'هل لديك حساب؟',zh:'已有账户？'},
+'register.connect':{fr:'Se connecter',en:'Log in',es:'Iniciar sesión',it:'Accedi',de:'Anmelden',pt:'Entrar',ar:'تسجيل الدخول',zh:'登录'},
+'footer.rights':{fr:'Tous droits réservés',en:'All rights reserved',es:'Todos los derechos reservados',it:'Tutti i diritti riservati',de:'Alle Rechte vorbehalten',pt:'Todos os direitos reservados',ar:'جميع الحقوق محفوظة',zh:'版权所有'},
+};
+
+let currentLang=localStorage.getItem('washdesk_lang')||'fr';
+
+function t(key){return(I18N[key]&&I18N[key][currentLang])||I18N[key]?.fr||key;}
+
+function toggleLangMenu(){
+const menu=document.getElementById('lang-menu');
+if(!menu)return;
+const isOpen=menu.style.display!=='none';
+menu.style.display=isOpen?'none':'block';
+if(!isOpen)setTimeout(()=>document.addEventListener('click',closeLangMenuOutside,{once:true}),10);
+}
+
+function closeLangMenuOutside(e){
+const menu=document.getElementById('lang-menu');
+const btn=document.getElementById('lang-btn');
+if(menu&&!menu.contains(e.target)&&!btn?.contains(e.target))menu.style.display='none';
+}
+
+function setLang(lang){
+currentLang=lang;
+localStorage.setItem('washdesk_lang',lang);
+document.getElementById('lang-menu').style.display='none';
+applyLang();
+}
+
+function applyLang(){
+const lang=LANGS[currentLang];
+if(!lang)return;
+document.getElementById('lang-flag').textContent=lang.flag;
+document.getElementById('lang-label').textContent=lang.label;
+document.querySelectorAll('.lang-opt').forEach(b=>b.classList.toggle('active',b.dataset.lang===currentLang));
+document.documentElement.dir=currentLang==='ar'?'rtl':'ltr';
+document.documentElement.lang=currentLang;
+document.querySelectorAll('[data-i18n]').forEach(el=>{
+const val=t(el.dataset.i18n);
+if(!val)return;
+if(el.tagName==='INPUT'||el.tagName==='TEXTAREA')el.placeholder=val;
+else el.textContent=val;
+});
+}
+
 var billingPeriod = 'monthly';
 var isRegistering = false;
 var isFirstLoad = true;
@@ -921,26 +1024,26 @@ function toggleBilling(){
 <nav class="ld-nav" id="ld-nav">
 <div class="ld-logo"><div class="lb">WD</div><div class="ln">Wash<span>Desk</span></div></div>
 <div class="ld-nav-links">
-<a href="#" onclick="ldScroll('ld-features')">Fonctionnalités</a>
+<a href="#" onclick="ldScroll('ld-features')" data-i18n="nav.features">Fonctionnalités</a>
 <a href="#" onclick="ldScroll('ld-how')">Comment ça marche</a>
-<a href="#" onclick="ldScroll('ld-pricing')">Tarifs</a>
-<a href="#" onclick="ldScroll('ld-faq')">FAQ</a>
+<a href="#" onclick="ldScroll('ld-pricing')" data-i18n="nav.pricing">Tarifs</a>
+<a href="#" onclick="ldScroll('ld-faq')" data-i18n="nav.faq">FAQ</a>
 <a href="#" onclick="ldScroll('ld-contact')">Contact</a>
 </div>
 <div class="ld-nav-cta">
-<span class="ld-btn-login" onclick="showScreen('screen-login')">Se connecter</span>
+<span class="ld-btn-login" onclick="showScreen('screen-login')" data-i18n="nav.login">Se connecter</span>
 <button class="ld-btn-cta" onclick="openCalendly()">Réserver une démo →</button>
 </div>
 <button class="ld-hamburger" onclick="toggleLdMenu()" id="ld-hamburger">☰</button>
 </nav>
 <div class="ld-mobile-menu" id="ld-mobile-menu">
-<a href="#" onclick="ldScroll('ld-features');toggleLdMenu()">Fonctionnalités</a>
+<a href="#" onclick="ldScroll('ld-features');toggleLdMenu()" data-i18n="nav.features">Fonctionnalités</a>
 <a href="#" onclick="ldScroll('ld-how');toggleLdMenu()">Comment ça marche</a>
-<a href="#" onclick="ldScroll('ld-pricing');toggleLdMenu()">Tarifs</a>
-<a href="#" onclick="ldScroll('ld-faq');toggleLdMenu()">FAQ</a>
+<a href="#" onclick="ldScroll('ld-pricing');toggleLdMenu()" data-i18n="nav.pricing">Tarifs</a>
+<a href="#" onclick="ldScroll('ld-faq');toggleLdMenu()" data-i18n="nav.faq">FAQ</a>
 <a href="#" onclick="ldScroll('ld-contact');toggleLdMenu()">Contact</a>
 <hr style="border-color:rgba(255,255,255,.1);margin:8px 0;">
-<a href="#" onclick="showScreen('screen-login');toggleLdMenu()">Se connecter</a>
+<a href="#" onclick="showScreen('screen-login');toggleLdMenu()" data-i18n="nav.login">Se connecter</a>
 <button class="ld-btn-cta" onclick="openCalendly();toggleLdMenu();" style="width:100%;margin-top:4px;">Réserver une démo →</button>
 </div>
 
@@ -949,7 +1052,7 @@ function toggleBilling(){
 <div class="ld-hero-bg"></div>
 <div class="ld-hero-particles" id="ld-particles"></div>
 <div class="ld-badge"><i data-lucide="car" style="width:13px;height:13px;pointer-events:none;"></i> Le logiciel n°1 des laveurs auto indépendants</div>
-<h1 class="ld-h1">Finies les feuilles Excel.<br>Bonjour <span class="acc">WashDesk.</span></h1>
+<h1 class="ld-h1"><span data-i18n="hero.title1">Finies les feuilles Excel.</span><br>Bonjour <span class="acc">WashDesk.</span></h1>
 <p class="ld-sub">Gérez vos clients, prestations, devis, factures et comptabilité depuis une seule application. Simple, rapide, conçu pour les pros du lavage auto en France.</p>
 <div class="ld-btns">
 <button class="ld-btn-main" onclick="regSelectedPlan='starter';regBilling='monthly';showScreen('screen-register')">🚀 Commencer gratuitement</button>
@@ -1028,7 +1131,7 @@ function toggleBilling(){
 <!-- ══ FEATURES ══ -->
 <section class="ld-feats" id="ld-features">
 <div style="text-align:center;max-width:680px;margin:0 auto 60px;">
-<div class="ld-slabel">Fonctionnalités</div>
+<div class="ld-slabel" data-i18n="nav.features">Fonctionnalités</div>
 <div class="ld-shead">Tout ce dont vous avez besoin.<br>Rien de superflu.</div>
 <p class="ld-ssub">Chaque fonctionnalité a été pensée pour le quotidien d'un laveur auto professionnel.</p>
 </div>
@@ -1172,18 +1275,18 @@ function toggleBilling(){
 <!-- ══ PRICING ══ -->
 <section class="ld-pricing" id="ld-pricing">
 <div class="ld-pricing-inner">
-<div class="ld-slabel" style="text-align:center">Tarifs</div>
+<div class="ld-slabel" style="text-align:center" data-i18n="nav.pricing">Tarifs</div>
 <div class="ld-shead" style="text-align:center">Simple et transparent.</div>
 <p style="color:#4a5568;font-size:.95rem;margin-top:12px;text-align:center;">Commencez gratuitement. Passez au Pro quand vous êtes prêt.</p>
 
 <!-- Toggle mensuel/annuel -->
 <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:28px;">
-<span id="toggle-monthly-label" style="font-size:.9rem;font-weight:600;color:#13203D;">Mensuel</span>
+<span data-i18n="pricing.monthly" id="toggle-monthly-label" style="font-size:.9rem;font-weight:600;color:#13203D;">Mensuel</span>
 <div onclick="toggleBilling()" style="width:52px;height:28px;background:#e8ecf3;border:1px solid rgba(19,32,61,.15);border-radius:100px;position:relative;cursor:pointer;transition:background .2s;" id="billing-toggle">
 <div id="billing-knob" style="width:22px;height:22px;background:#13203D;border-radius:50%;position:absolute;top:3px;left:3px;transition:left .2s;"></div>
 </div>
-<span id="toggle-annual-label" style="font-size:.9rem;color:rgba(19,32,61,.4);">Annuel</span>
-<span id="billing-offer-badge" style="background:rgba(0,168,98,.1);color:#00a862;border:1px solid rgba(0,168,98,.2);border-radius:100px;padding:3px 10px;font-size:.72rem;font-weight:700;">🎁 14 jours gratuits</span>
+<span id="toggle-annual-label" style="font-size:.9rem;color:rgba(19,32,61,.4);" data-i18n="pricing.annual">Annuel</span>
+<span id="billing-offer-badge" style="background:rgba(0,168,98,.1);color:#00a862;border:1px solid rgba(0,168,98,.2);border-radius:100px;padding:3px 10px;font-size:.72rem;font-weight:700;">🎁 <span data-i18n="pricing.trial">14 jours gratuits</span></span>
 </div>
 
 <div class="ld-price-grid" style="grid-template-columns:repeat(4,1fr);gap:14px;">
@@ -1203,7 +1306,7 @@ function toggleBilling(){
 <li class="n">Marketing</li>
 <li class="n">Page de réservation</li>
 </ul>
-<button class="ld-pc-btn free" onclick="regSelectedPlan='starter';showScreen('screen-plan')">Commencer gratuitement</button>
+<button class="ld-pc-btn free" onclick="regSelectedPlan='starter';showScreen('screen-plan')"><span data-i18n="hero.cta1">Commencer gratuitement</span></button>
 </div>
 
 <!-- BASIC -->
@@ -1300,7 +1403,7 @@ function toggleBilling(){
 <!-- ══ FAQ ══ -->
 <section class="ld-faq" id="ld-faq">
 <div class="ld-faq-inner">
-<div class="ld-slabel" style="text-align:center">FAQ</div>
+<div class="ld-slabel" style="text-align:center" data-i18n="nav.faq">FAQ</div>
 <div class="ld-shead" style="text-align:center">Vos questions, nos réponses.</div>
 <div class="ld-faq-grid">
 <div class="ld-faq-item">
@@ -1395,14 +1498,14 @@ function toggleBilling(){
 </div>
 <div class="ld-footer-col">
 <div class="ld-footer-col-title">Application</div>
-<a href="#" onclick="ldScroll('ld-features')">Fonctionnalités</a>
-<a href="#" onclick="ldScroll('ld-pricing')">Tarifs</a>
+<a href="#" onclick="ldScroll('ld-features')" data-i18n="nav.features">Fonctionnalités</a>
+<a href="#" onclick="ldScroll('ld-pricing')" data-i18n="nav.pricing">Tarifs</a>
 <a href="#" onclick="showScreen('screen-plan')">S'inscrire gratuitement</a>
-<a href="#" onclick="showScreen('screen-login')">Se connecter</a>
+<a href="#" onclick="showScreen('screen-login')" data-i18n="nav.login">Se connecter</a>
 </div>
 <div class="ld-footer-col">
 <div class="ld-footer-col-title">Support</div>
-<a href="#" onclick="ldScroll('ld-faq')">FAQ</a>
+<a href="#" onclick="ldScroll('ld-faq')" data-i18n="nav.faq">FAQ</a>
 <a href="#" onclick="ldScroll('ld-contact')">Contact</a>
 <a href="mailto:contact@washdesk.fr">contact@washdesk.fr</a>
 </div>
@@ -1440,11 +1543,11 @@ function toggleBilling(){
 
 <!-- Toggle mensuel / annuel -->
 <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
-<span id="plan-billing-label-m" style="font-size:.85rem;font-weight:600;color:#13203D;">Mensuel</span>
+<span id="plan-billing-label-m" style="font-size:.85rem;font-weight:600;color:#13203D;" data-i18n="pricing.monthly">Mensuel</span>
 <div onclick="togglePlanBilling()" style="width:52px;height:28px;background:#e8ecf3;border-radius:100px;position:relative;cursor:pointer;transition:background .2s;border:1px solid rgba(19,32,61,.1);" id="plan-billing-toggle">
 <div id="plan-billing-knob" style="position:absolute;top:3px;left:3px;width:20px;height:20px;background:#13203D;border-radius:50%;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.2);"></div>
 </div>
-<span id="plan-billing-label-a" style="font-size:.85rem;color:rgba(19,32,61,.45);">Annuel</span>
+<span id="plan-billing-label-a" style="font-size:.85rem;color:rgba(19,32,61,.45);" data-i18n="pricing.annual">Annuel</span>
 <span id="plan-offer-badge" style="background:rgba(0,168,98,.1);color:#00a862;border:1px solid rgba(0,168,98,.2);border-radius:100px;padding:3px 10px;font-size:.72rem;font-weight:700;">🎁 14 jours gratuits</span>
 </div>
 
@@ -1522,14 +1625,14 @@ function toggleBilling(){
      SCREEN 3 — INSCRIPTION
 ═══════════════════════════════════════════════ -->
 <div class="pub-screen" id="screen-register">
-<div style="height:100vh;width:100%;background:linear-gradient(135deg,#0d1829 0%,#13203D 60%,#1a2a4a 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;">
+<div style="min-height:100vh;width:100%;background:linear-gradient(135deg,#0d1829 0%,#13203D 60%,#1a2a4a 100%);display:flex;padding:20px;box-sizing:border-box;position:relative;overflow:hidden;">
 
   <!-- Déco fond -->
   <div style="position:absolute;top:-150px;right:-150px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.03) 0%,transparent 70%);pointer-events:none;"></div>
   <div style="position:absolute;bottom:-100px;left:-100px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.02) 0%,transparent 70%);pointer-events:none;"></div>
 
   <!-- Card -->
-  <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:32px 36px;width:100%;max-width:480px;backdrop-filter:blur(20px);position:relative;z-index:1;">
+  <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:26px 32px;width:100%;max-width:480px;backdrop-filter:blur(20px);position:relative;z-index:1;margin:auto;box-sizing:border-box;">
 
     <!-- Logo + retour -->
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
@@ -1539,7 +1642,7 @@ function toggleBilling(){
     </div>
 
     <!-- Titre + badge plan -->
-    <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.35rem;color:#fff;margin-bottom:4px;letter-spacing:-.3px;">Créer mon compte</div>
+    <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.35rem;color:#fff;margin-bottom:4px;letter-spacing:-.3px;" data-i18n="register.title">Créer mon compte</div>
     <div id="reg-plan-badge" style="display:inline-block;font-size:.72rem;color:rgba(255,255,255,.6);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:100px;padding:3px 12px;margin-bottom:18px;font-weight:500;">✓ Plan Starter sélectionné</div>
 
     <!-- Champs -->
@@ -1581,7 +1684,7 @@ function toggleBilling(){
 
     <!-- Bouton -->
     <button onclick="doRegister()" id="reg-btn" style="width:100%;padding:12px;background:#fff;color:#13203D;border:none;border-radius:9px;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:800;cursor:pointer;transition:all .2s;margin-bottom:8px;box-shadow:0 4px 20px rgba(0,0,0,.3);" onmouseover="this.style.opacity='.92';this.style.transform='translateY(-1px)'" onmouseout="this.style.opacity='1';this.style.transform='translateY(0)'">
-      🚀 Créer mon compte
+      <span data-i18n="register.btn">🚀 Créer mon compte</span>
     </button>
     <div class="pub-err" id="reg-err" style="text-align:center;font-size:.75rem;color:#ff6b6b;min-height:16px;margin-bottom:8px;"></div>
 
@@ -1596,7 +1699,7 @@ function toggleBilling(){
       Continuer avec Google
     </button>
     <div style="text-align:center;font-size:.78rem;color:rgba(255,255,255,.4);">
-      Déjà un compte ? <span onclick="showScreen('screen-login')" style="color:#fff;font-weight:600;cursor:pointer;text-decoration:underline;">Se connecter</span>
+      Déjà un compte ? <span onclick="showScreen('screen-login')" style="color:#fff;font-weight:600;cursor:pointer;text-decoration:underline;" data-i18n="nav.login">Se connecter</span>
     </div>
 
   </div>
@@ -1640,7 +1743,7 @@ function toggleBilling(){
       </div>
       <!-- Mot de passe oublié -->
       <div style="text-align:right;margin-bottom:22px;">
-        <span style="font-size:.78rem;color:rgba(19,32,61,.45);cursor:pointer;font-weight:500;" onclick="doResetPassword()">Mot de passe oublié ?</span>
+        <span style="font-size:.78rem;color:rgba(19,32,61,.45);cursor:pointer;font-weight:500;" onclick="doResetPassword()" data-i18n="login.forgot">Mot de passe oublié ?</span>
       </div>
       <!-- Bouton connexion -->
       <button onclick="doLogin()" style="width:100%;padding:14px;background:#13203D;color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:.92rem;font-weight:600;cursor:pointer;transition:all .2s;margin-bottom:12px;box-shadow:0 4px 16px rgba(19,32,61,.18);" onmouseover="this.style.background='#0f1a2e';this.style.transform='translateY(-1px)'" onmouseout="this.style.background='#13203D';this.style.transform='translateY(0)'">
@@ -1656,7 +1759,7 @@ function toggleBilling(){
       <!-- Bouton Google -->
       <button onclick="doGoogleLogin()" style="width:100%;padding:12px;background:#fff;color:#13203D;border:1.5px solid #e8ecf3;border-radius:10px;font-family:inherit;font-size:.88rem;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px;" onmouseover="this.style.borderColor='#13203D';this.style.boxShadow='0 2px 8px rgba(19,32,61,.08)'" onmouseout="this.style.borderColor='#e8ecf3';this.style.boxShadow='none'">
         <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-        Continuer avec Google
+        <span data-i18n="login.google">Continuer avec Google</span>
       </button>
       <!-- Inscription -->
       <div style="text-align:center;font-size:.83rem;color:rgba(19,32,61,.5);">
@@ -1885,7 +1988,7 @@ const basicNote=document.getElementById('basic-annual-note');
 const basicTrial=document.getElementById('basic-trial-badge');
 const basicBtn=document.getElementById('basic-cta-btn');
 if(basicEl)basicEl.innerHTML=isAnnual
-?'164,89€ <span class="per">/an</span>'
+?'164,90€ <span class="per">/an</span>'
 :'14,99€ <span class="per">/mois</span>';
 if(basicNote)basicNote.style.display=isAnnual?'block':'none';
 if(basicNote&&isAnnual)basicNote.innerHTML='soit <strong style="color:#00c97a;">13,74€/mois</strong> — <strong style="color:#00c97a;">1 mois offert</strong>';
@@ -2055,6 +2158,10 @@ function closeLegalModal(){
 document.getElementById('ld-legal-overlay').classList.remove('open');
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLegalModal();});
+// Liens directs vers les pages légales (utilisés par Stripe) : washdesk.fr/#cgv, #confidentialite, #mentions
+function openLegalFromHash(){const h=(location.hash||'').slice(1);if(['cgv','confidentialite','mentions'].includes(h))setTimeout(()=>showLegalModal(h),300);}
+window.addEventListener('hashchange',openLegalFromHash);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openLegalFromHash);else openLegalFromHash();
 
 // ═══════════════════════════════════════
 // PUBLIC SCREENS NAVIGATION
@@ -2127,7 +2234,7 @@ planOfferBadge.style.borderColor=isAnnual?'rgba(0,168,98,.2)':'rgba(19,32,61,.1)
 }
 // Mettre à jour les prix
 ['basic','pro','proplus'].forEach(p=>{
-const prices={basic:['14,99€','164,89€'],pro:['24,99€','274,89€'],proplus:['34,99€','384,89€']};
+const prices={basic:['14,99€','164,90€'],pro:['24,99€','274,89€'],proplus:['34,99€','384,89€']};
 const suf=p==='basic'?'/mois':p==='pro'?'/mois':'/mois';
 const priceEl=document.getElementById('plan-price-'+p);
 const annualEl=document.getElementById('plan-annual-'+p);
@@ -2143,9 +2250,9 @@ const note=document.getElementById('plan-note-text');
 if(!note)return;
 const notes={
 starter:'✓ Gratuit pour toujours · Aucune CB requise',
-basic:isAnnual?'✓ 164,89€/an · 1 mois offert · Sans engagement · Résiliable à tout moment':'✓ Essai gratuit 14 jours · Sans CB · Sans engagement',
-pro:isAnnual?'✓ 274,89€/an · 1 mois offert · Sans engagement · Résiliable à tout moment':'✓ Essai gratuit 14 jours · Sans CB · Sans engagement',
-proplus:isAnnual?'✓ 384,89€/an · 1 mois offert · Sans engagement · Résiliable à tout moment':'✓ Essai gratuit 14 jours · Sans CB · Sans engagement',
+basic:isAnnual?'✓ 164,90€/an · 1 mois offert · Sans engagement · Résiliable à tout moment':'✓ Essai gratuit 14 jours · Sans engagement · Résiliable à tout moment',
+pro:isAnnual?'✓ 274,89€/an · 1 mois offert · Sans engagement · Résiliable à tout moment':'✓ Essai gratuit 14 jours · Sans engagement · Résiliable à tout moment',
+proplus:isAnnual?'✓ 384,89€/an · 1 mois offert · Sans engagement · Résiliable à tout moment':'✓ Essai gratuit 14 jours · Sans engagement · Résiliable à tout moment',
 };
 note.textContent=notes[regSelectedPlan]||notes.basic;
 }
@@ -2153,7 +2260,7 @@ function goToRegister(){
 const isAnnual=regBilling==='annual';
 const labels={
 starter:'✓ Plan Starter sélectionné — Gratuit',
-basic: isAnnual?'💳 Plan Basic — 164,89€/an · soit 13,74€/mois · 1 mois offert':'💳 Plan Basic — 14,99€/mois · 14 jours gratuits',
+basic: isAnnual?'💳 Plan Basic — 164,90€/an · soit 13,74€/mois · 1 mois offert':'💳 Plan Basic — 14,99€/mois · 14 jours gratuits',
 pro:   isAnnual?'⭐ Plan Pro — 274,89€/an · soit 22,91€/mois · 1 mois offert':'⭐ Plan Pro — 24,99€/mois · 14 jours gratuits',
 proplus:isAnnual?'🚀 Plan Pro+ — 384,89€/an · soit 32,08€/mois · 1 mois offert':'🚀 Plan Pro+ — 34,99€/mois · 14 jours gratuits'
 };
@@ -2198,7 +2305,8 @@ errEl.textContent='';
 if(!prenom||!nom){errEl.textContent='Prénom et nom obligatoires';return;}
 if(!tel||tel.length<10){errEl.textContent='Numéro de téléphone obligatoire';return;}
 if(!email||!email.includes('@')){errEl.textContent='Email invalide';return;}
-if(!pass||pass.length<6){errEl.textContent='Mot de passe : 6 caractères minimum';return;}
+if(!pass||pass.length<8){errEl.textContent='Mot de passe : 8 caractères minimum';return;}
+if(!/[A-Za-z]/.test(pass)||!/[0-9]/.test(pass)){errEl.textContent='Mot de passe : mélangez lettres et chiffres';return;}
 btn.disabled=true;
 btn.textContent=regSelectedPlan==='starter'?'Création en cours...':'Création du compte...';
 isRegistering=true;
@@ -2209,16 +2317,12 @@ const cred=await auth.createUserWithEmailAndPassword(email,pass);
 const uid=cred.user.uid;
 // 2. Sauvegarder profil
 const company={nomEntreprise:entreprise||prenom+' '+nom,nom:entreprise||prenom+' '+nom,prenom,nomFamille:nom,tel,email,adresse:'',siren:'',tva:'',iban:'',bic:'',devise:'EUR',logo:null};
-localStorage.setItem('washdesk_company',JSON.stringify(company));
-// 3. Plan local — TOUJOURS starter jusqu'à confirmation paiement Stripe
+// 3. Plan TOUJOURS starter jusqu'à confirmation du paiement par le webhook Stripe
 const now=new Date();
 const isPaidPlan=regSelectedPlan!=='starter';
-// Pour les plans payants : on reste sur starter jusqu'au paiement confirmé
-const planDataLocal={type:'starter',activatedAt:now.toISOString(),expiresAt:null,billing:'free',pendingPlan:isPaidPlan?regSelectedPlan:null};
-localStorage.setItem('washdesk_plan',JSON.stringify(planDataLocal));
-// 4. Sauvegarder dans Firestore — plan toujours 'starter' jusqu'au webhook Stripe
+// 4. Sauvegarder dans Firestore (rien dans le navigateur)
 await db.collection('users_profiles').doc(uid).set({
-prenom,nom,entreprise:entreprise||'',tel:tel||'',email,
+prenom,nom,entreprise:entreprise||'',tel:tel||'',email:cred.user.email||email,
 plan:'starter',billing:'free',pendingPlan:isPaidPlan?regSelectedPlan:null,
 createdAt:now.toISOString(),expiresAt:null,
 notes:'',updatedAt:now.toISOString(),
@@ -2235,11 +2339,11 @@ const appUrl=window.location.href.split('?')[0];
 try{
 const resp=await fetch(FUNCTIONS_BASE+'/createCheckoutSession',{
 method:'POST',
-headers:{'Content-Type':'application/json'},
+headers:{'Content-Type':'application/json','Authorization':'Bearer '+await cred.user.getIdToken()},
 body:JSON.stringify({
-email,plan:regSelectedPlan,billing:regBilling||'monthly',uid,
-successUrl:appUrl+'?stripe_success=1&plan='+regSelectedPlan+'&uid='+uid,
-cancelUrl:appUrl+'?stripe_cancel=1'
+plan:regSelectedPlan,billing:regBilling||'monthly',
+successUrl:appUrl.replace(/[^/]*$/,'')+'dashboard.html?stripe_success=1',
+cancelUrl:appUrl.replace(/[^/]*$/,'')+'dashboard.html?stripe_cancel=1'
 })
 });
 const data=await resp.json();
@@ -2249,8 +2353,7 @@ btn.disabled=false;
 btn.textContent='💳 Cliquez ici pour payer →';
 btn.style.background='var(--green)';
 btn.onclick=()=>{ window.location.href=data.url; };
-localStorage.setItem('washdesk_pending_checkout','1');
-localStorage.setItem('washdesk_stripe_url',data.url);
+sessionStorage.setItem('washdesk_pending_checkout','1');
 document.getElementById('reg-err').style.color='var(--green)';
 document.getElementById('reg-err').textContent='✓ Compte créé ! Cliquez sur le bouton vert pour payer.';
 return;
@@ -2297,14 +2400,11 @@ if(isNew){
 const nameParts = (user.displayName||'').split(' ');
 const prenom = nameParts[0]||'';
 const nom = nameParts.slice(1).join(' ')||'';
-const company = {nomEntreprise:user.displayName||'', nom:user.displayName||'', prenom, nomFamille:nom, tel:'', email:user.email||'', adresse:'', siren:'', tva:'', iban:'', bic:'', devise:'EUR', logo:user.photoURL||null};
-localStorage.setItem('washdesk_company', JSON.stringify(company));
-const planData = {type:'starter', activatedAt:new Date().toISOString(), expiresAt:null, billing:'free'};
-localStorage.setItem('washdesk_plan', JSON.stringify(planData));
+const company = {nomEntreprise:user.displayName||'', nom:user.displayName||'', prenom, nomFamille:nom, tel:'', email:user.email||'', adresse:'', siren:'', tva:'', iban:'', bic:'', devise:'EUR', logo:null};
 await db.collection('users_profiles').doc(user.uid).set({
 prenom, nom, entreprise:user.displayName||'', tel:'', email:user.email||'',
-plan:'starter', createdAt:new Date().toISOString(), expiresAt:null,
-notes:'', updatedAt:new Date().toISOString()
+plan:'starter', billing:'free', createdAt:new Date().toISOString(), expiresAt:null,
+notes:'', updatedAt:new Date().toISOString(), company
 });
 D = JSON.parse(JSON.stringify(EMPTY));
 const cols=['clients','prestations','operations','previsions','formules','options','catVehicules','indispos','devis','factures','corbeille'];
@@ -5692,30 +5792,8 @@ return lines.join('\r\n');
 // Détecter retour depuis Stripe Checkout
 async function checkStripeReturn(){
 const params=new URLSearchParams(window.location.search);
-const success=params.get('stripe_success');
-const cancel=params.get('stripe_cancel');
-const plan=params.get('plan');
-const uid=params.get('uid');
-// Nettoyer l'URL
-window.history.replaceState({},'',window.location.pathname);
-localStorage.removeItem('washdesk_pending_checkout');
-if(success&&plan&&uid){
-// Paiement confirmé → activer le plan
-const planData={type:plan,activatedAt:new Date().toISOString(),expiresAt:null,billing:regBilling||'monthly'};
-localStorage.setItem('washdesk_plan',JSON.stringify(planData));
-// Mettre à jour Firestore aussi
-try{
-await db.collection('users_profiles').doc(uid).update({
-plan,billing:regBilling||'monthly',pendingPlan:null,
-subscriptionStatus:'active',updatedAt:new Date().toISOString()
-});
-}catch(e){console.warn('Firestore plan update error:',e);}
-showPlanBadge();
-setTimeout(()=>toast('🎉 Abonnement '+plan.toUpperCase()+' activé ! Bienvenue sur WashDesk !'),500);
-}else if(cancel){
-// Paiement annulé → rester sur starter, informer l'utilisateur
-setTimeout(()=>toast('Paiement annulé — vous êtes sur le plan Starter gratuit.',true),300);
-}
+if(params.get('stripe_success'))window.location.href='dashboard.html?stripe_success=1';
+else if(params.get('stripe_cancel'))window.location.href='dashboard.html?stripe_cancel=1';
 }
 
 // ═══════════════════════════════════════
@@ -5829,6 +5907,7 @@ document.addEventListener('DOMContentLoaded', function(){
   initTheme();
   checkStripeReturn();
   checkStripeConnectReturn();
+  applyLang();
 });
 // Fallback si déjà chargé
 if(document.readyState !== 'loading'){
@@ -5873,5 +5952,26 @@ deferredPrompt.userChoice.then(()=>{deferredPrompt=null;const b=document.getElem
 // ═══════════════════════════════════════
 // renderAccueil called from auth listener
 </script>
+
+<!-- ═══ SÉLECTEUR DE LANGUE ═══ -->
+<div id="lang-selector" style="position:fixed;bottom:20px;left:20px;z-index:999;">
+  <button onclick="toggleLangMenu()" id="lang-btn" style="display:flex;align-items:center;gap:8px;background:rgba(19,32,61,.9);border:1px solid rgba(255,255,255,.15);border-radius:100px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:.82rem;color:#fff;backdrop-filter:blur(12px);box-shadow:0 4px 16px rgba(0,0,0,.3);transition:all .2s;">
+    <span id="lang-flag">🇫🇷</span>
+    <span id="lang-label">Français</span>
+    <span style="opacity:.5;font-size:.65rem;">▲</span>
+  </button>
+  <div id="lang-menu" style="display:none;position:absolute;bottom:calc(100% + 8px);left:0;background:rgba(19,32,61,.95);border:1px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.4);backdrop-filter:blur(20px);">
+    <div style="padding:8px 0;">
+      <button onclick="setLang('fr')" class="lang-opt" data-lang="fr">🇫🇷 Français</button>
+      <button onclick="setLang('en')" class="lang-opt" data-lang="en">🇺🇸 English</button>
+      <button onclick="setLang('es')" class="lang-opt" data-lang="es">🇪🇸 Español</button>
+      <button onclick="setLang('it')" class="lang-opt" data-lang="it">🇮🇹 Italiano</button>
+      <button onclick="setLang('de')" class="lang-opt" data-lang="de">🇩🇪 Deutsch</button>
+      <button onclick="setLang('pt')" class="lang-opt" data-lang="pt">🇧🇷 Português</button>
+      <button onclick="setLang('ar')" class="lang-opt" data-lang="ar">🇸🇦 العربية</button>
+      <button onclick="setLang('zh')" class="lang-opt" data-lang="zh">🇨🇳 中文</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>

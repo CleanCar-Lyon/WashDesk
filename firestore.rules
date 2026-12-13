@@ -1,0 +1,228 @@
+rules_version = '2';
+
+// ═══════════════════════════════════════════════════════════════════
+// WashDesk — règles de sécurité Firestore
+// Principe : tout est interdit, sauf ce qui est explicitement autorisé.
+// Les fonctions serveur (Admin SDK) ne sont pas soumises à ces règles :
+// ce sont elles seules qui écrivent le plan, Stripe et les codes.
+// ═══════════════════════════════════════════════════════════════════
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Outils ───────────────────────────────────────────────────
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn() && (
+        request.auth.uid == 'pIcVcaUPvjSSWVphnsf2Sbk3Yms2' ||
+        (request.auth.token.email_verified == true &&
+         request.auth.token.email in ['lilian.bulliod.lb@gmail.com', 'lilian.bulliod@icloud.com', 'contact@cleancar-lyon.com'])
+      );
+    }
+    function docPath(col, id) { return /databases/$(database)/documents/$(col)/$(id); }
+
+    // Plan réel d'un compte, lu dans son profil (jamais dans la requête)
+    function userPlan(uid) {
+      let p = get(docPath('users_profiles', uid)).data.get('plan', 'starter');
+      return p is string ? p : (p is map ? p.get('type', 'starter') : 'starter');
+    }
+
+    // Texte sans balise ni guillemet (bloque l'injection de code dans les pages)
+    function str(v, max) { return v is string && v.size() <= max && !v.matches('(?s).*[<>"`].*'); }
+    // Champ facultatif : absent, nul ou texte court valide
+    function optStr(m, k, max) { return !(k in m) || m[k] == null || str(m[k], max); }
+    function isEmail(v) { return str(v, 120) && v.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$'); }
+
+    // ─── Profils (privés : nom, e-mail, téléphone, IBAN…) ──────────
+    // Champs que seul le serveur (webhook Stripe, codes, admin) peut modifier
+    function lockedFields() {
+      return ['plan', 'planData', 'expiresAt', 'subscriptionStatus', 'billing', 'codeUsed',
+              'stripeCustomerId', 'stripeSubscriptionId', 'stripeConnectAccountId',
+              'stripeConnectStatus', 'hadTrial', 'trialEnd', 'gift', 'notes', 'createdAt', 'email'];
+    }
+    function pendingOk(d) {
+      return !('pendingPlan' in d) || d.pendingPlan == null || d.pendingPlan in ['basic', 'pro', 'proplus'];
+    }
+    // Création du profil : toujours en Starter, avec l'e-mail réel du compte
+    function profileInitOk() {
+      let d = request.resource.data;
+      return d.get('plan', 'starter') == 'starter'
+        && d.get('billing', 'free') == 'free'
+        && d.get('expiresAt', null) == null
+        && d.get('notes', '') == ''
+        && d.get('email', request.auth.token.email) == request.auth.token.email
+        && !d.keys().hasAny(['planData', 'subscriptionStatus', 'codeUsed', 'stripeCustomerId',
+                             'stripeSubscriptionId', 'stripeConnectAccountId', 'stripeConnectStatus',
+                             'hadTrial', 'trialEnd', 'gift'])
+        && pendingOk(d);
+    }
+    function profileUpdateOk() {
+      let d = request.resource.data;
+      return !d.diff(resource.data).affectedKeys().hasAny(lockedFields()) && pendingOk(d);
+    }
+
+    match /users_profiles/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isAdmin() || (isOwner(uid) && profileInitOk());
+      // Profil encore incomplet (sans plan) : on applique les règles de création
+      allow update: if isAdmin() || (isOwner(uid) &&
+        (('plan' in resource.data) ? profileUpdateOk() : profileInitOk()));
+      allow delete: if isAdmin();
+    }
+
+    // ─── Données métier (clients, prestations, devis, factures…) ───
+    function dataCols() {
+      return ['clients', 'prestations', 'operations', 'previsions', 'formules', 'options',
+              'catVehicules', 'indispos', 'devis', 'factures', 'corbeille'];
+    }
+    function planLimits() {
+      return {
+        'starter': {'clients': 5, 'prestations': 5, 'devis': 1, 'factures': 1},
+        'basic': {'clients': 50, 'prestations': 100, 'devis': 20, 'factures': 50}
+      };
+    }
+    // Limite du plan, sans bloquer un compte qui a déjà plus (ex. après une rétrogradation) :
+    // il peut toujours modifier ou supprimer, pas ajouter.
+    function withinLimit(uid, col) {
+      let n = request.resource.data.items.size();
+      let lim = planLimits().get(userPlan(uid), {}).get(col, 1000000);
+      return n <= lim || (resource != null && resource.data.get('items', []).size() >= n);
+    }
+    match /users/{uid}/data/{col} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isOwner(uid)
+        && col in dataCols()
+        && request.resource.data.keys().hasOnly(['items'])
+        && request.resource.data.items is list
+        && withinLimit(uid, col);
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // ─── Page de réservation publique ───────────────────────────────
+    // Un slug (adresse de la page) appartient à un seul compte
+    function slugOk(uid) {
+      let d = request.resource.data;
+      let s = d.get('slug', '');
+      return s == ''
+        || (resource != null && s == resource.data.get('slug', ''))
+        || (s is string && s.matches('^[a-z0-9-]{3,40}$')
+            && getAfter(docPath('slugs', s)).data.uid == uid);
+    }
+    match /reservations_config/{uid} {
+      allow read: if true;
+      allow create, update: if isOwner(uid)
+        && request.resource.data.get('uid', '') == uid
+        // Page en ligne : réservé au plan Pro+
+        && (request.resource.data.get('active', false) != true || userPlan(uid) == 'proplus')
+        && slugOk(uid);
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    match /slugs/{slug} {
+      allow read: if true;
+      // On ne réserve un slug qu'en même temps que sa propre page (écriture groupée)
+      allow create: if signedIn()
+        && slug.matches('^[a-z0-9-]{3,40}$')
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(docPath('reservations_config', request.auth.uid)).data.get('slug', '') == slug;
+      allow update: if false;
+      allow delete: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+    }
+
+    // Statut Stripe Connect public (écrit uniquement par le serveur)
+    match /connect_public/{uid} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ─── Demandes de réservation (formulaire public) ────────────────
+    function demandeOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'nomClient', 'prenom', 'nom', 'email', 'telephone', 'vehicule',
+                               'adresseClient', 'formule', 'formuleId', 'prixEstime', 'dateSouhaitee',
+                               'heureSouhaitee', 'message', 'statut', 'cgvAcceptees', 'createdAt'])
+        && d.keys().hasAll(['uid', 'prenom', 'nom', 'email', 'telephone', 'dateSouhaitee', 'statut', 'createdAt'])
+        && d.uid is string && d.uid.size() <= 128
+        && d.statut == 'en_attente'
+        && str(d.prenom, 60) && str(d.nom, 60) && optStr(d, 'nomClient', 130)
+        && isEmail(d.email)
+        && str(d.telephone, 30)
+        && optStr(d, 'vehicule', 120) && optStr(d, 'adresseClient', 250) && optStr(d, 'formule', 120)
+        && (!('formuleId' in d) || d.formuleId == null || d.formuleId is number)
+        && (!('prixEstime' in d) || d.prixEstime is number)
+        && d.dateSouhaitee is string && d.dateSouhaitee.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && optStr(d, 'heureSouhaitee', 5)
+        && optStr(d, 'message', 2000)
+        && (!('cgvAcceptees' in d) || d.cgvAcceptees is bool)
+        && str(d.createdAt, 30)
+        // Le professionnel doit avoir une page de réservation en ligne
+        && get(docPath('reservations_config', d.uid)).data.get('active', false) == true;
+    }
+    // Champs réservés au serveur (paiement)
+    function demandeUpdateOk() {
+      return !request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(['uid', 'paymentSessionId', 'montantAPayer', 'montantPaye', 'paidAt', 'createdAt'])
+        && request.resource.data.statut in ['en_attente', 'confirmee', 'refusee', 'annulee', 'terminee', 'payee']
+        && (request.resource.data.statut != 'payee' || resource.data.statut == 'payee');
+    }
+    match /reservations_demandes/{id} {
+      allow create: if demandeOk();
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow update: if (signedIn() && resource.data.uid == request.auth.uid && demandeUpdateOk()) || isAdmin();
+      allow delete: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+    }
+
+    // Fiche prospect créée avec une demande (même client, même professionnel)
+    function prospectOk() {
+      let d = request.resource.data;
+      let dem = get(docPath('reservations_demandes', d.demandeId));
+      return d.keys().hasOnly(['uid', 'nom', 'prenom', 'nomFamille', 'email', 'telephone', 'vehicule',
+                               'adresse', 'demandeId', 'source', 'createdAt', 'statut'])
+        && d.demandeId is string && d.demandeId.size() <= 64
+        && d.statut == 'prospect' && d.source == 'reservation_en_ligne'
+        && str(d.nom, 130) && optStr(d, 'prenom', 60) && optStr(d, 'nomFamille', 60)
+        && isEmail(d.email) && optStr(d, 'telephone', 30)
+        && optStr(d, 'vehicule', 120) && optStr(d, 'adresse', 250) && str(d.createdAt, 30)
+        && dem.data.uid == d.uid && dem.data.email == d.email;
+    }
+    match /clients_prospects/{id} {
+      allow create: if prospectOk();
+      allow read, update, delete: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+    }
+
+    // ─── Messages de contact / aide / idées ─────────────────────────
+    match /contact_messages/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['nom', 'email', 'sujet', 'message', 'createdAt', 'lu', 'type', 'uid', 'source'])
+        && str(request.resource.data.nom, 120)
+        && str(request.resource.data.email, 120)
+        && str(request.resource.data.sujet, 200)
+        && request.resource.data.message is string && request.resource.data.message.size() <= 5000
+        && request.resource.data.lu == false
+        && optStr(request.resource.data, 'createdAt', 30)
+        && optStr(request.resource.data, 'type', 40)
+        && optStr(request.resource.data, 'source', 40)
+        && (!('uid' in request.resource.data) || request.resource.data.uid == null
+            || (signedIn() && request.resource.data.uid == request.auth.uid));
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ─── Back-office ────────────────────────────────────────────────
+    // Codes d'accès : utilisés uniquement via la fonction serveur redeemAccessCode
+    match /access_codes/{code} {
+      allow read, write: if isAdmin();
+    }
+    match /email_templates/{type} {
+      allow read, write: if isAdmin();
+    }
+    match /admin_popups/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // Tout le reste est interdit
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

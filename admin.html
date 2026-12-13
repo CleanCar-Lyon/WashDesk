@@ -2,7 +2,13 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://assets.calendly.com https://client.crisp.chat; font-src 'self' data: https://fonts.gstatic.com https://client.crisp.chat; img-src 'self' data: blob: https:; media-src 'self' data: https:; connect-src 'self' https: wss:; frame-src https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<style id="wd-anti-frame">html{display:none!important}</style>
+<script>/* Anti-clickjacking : la page refuse d'être affichée dans le cadre d'un autre site */
+if(window.self===window.top){var wdaf=document.getElementById('wd-anti-frame');if(wdaf)wdaf.parentNode.removeChild(wdaf);}else{try{window.top.location=window.self.location.href;}catch(e){}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <title>WashDesk — Back Office Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -492,7 +498,7 @@ body.light #tpl-wysiwyg{border-color:var(--border);}
 <div id="tpl-preview-wrap" style="display:none;margin-top:14px;">
 <div class="card">
 <div class="card-title">👁 Prévisualisation <button class="btn btn-ghost" onclick="document.getElementById('tpl-preview-wrap').style.display='none'" style="font-size:.74rem;">Fermer ×</button></div>
-<iframe id="tpl-preview" style="width:100%;height:520px;border:none;border-radius:8px;background:#f0f3f8;"></iframe>
+<iframe id="tpl-preview" sandbox="" title="Prévisualisation" style="width:100%;height:520px;border:none;border-radius:8px;background:#f0f3f8;"></iframe>
 </div>
 </div>
 </div>
@@ -505,12 +511,8 @@ body.light #tpl-wysiwyg{border-color:var(--border);}
 </div>
 <div class="card" style="max-width:500px;">
 <div class="card-title">🔑 Administrateurs autorisés</div>
-<p style="font-size:.82rem;color:var(--text3);margin-bottom:14px;">Seuls ces emails peuvent accéder au back office.</p>
+<p style="font-size:.82rem;color:var(--text3);margin-bottom:14px;">Seuls ces emails (vérifiés) peuvent accéder au back office. Pour modifier la liste, il faut changer les règles Firestore et les fonctions serveur.</p>
 <div id="admin-emails-list" style="margin-bottom:12px;"></div>
-<div style="display:flex;gap:8px;">
-<input class="tbl-search" id="new-admin-email" placeholder="nouvel@admin.fr" style="flex:1;margin:0;">
-<button class="btn btn-primary" onclick="addAdminEmail()">+ Ajouter</button>
-</div>
 </div>
 </div>
 
@@ -661,8 +663,14 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();
 const db=firebase.firestore();
 
+// Liste fixe : identique aux règles Firestore et aux fonctions serveur (seules garantes réelles de l'accès)
+const ADMIN_UID='pIcVcaUPvjSSWVphnsf2Sbk3Yms2';
 const DEFAULT_ADMIN_EMAILS=['lilian.bulliod.lb@gmail.com','lilian.bulliod@icloud.com','contact@cleancar-lyon.com'];
-function getAdminEmails(){const s=localStorage.getItem('washdesk_admin_emails');return s?JSON.parse(s):DEFAULT_ADMIN_EMAILS;}
+function getAdminEmails(){return DEFAULT_ADMIN_EMAILS;}
+function isAdminUser(u){return !!u&&(u.uid===ADMIN_UID||(u.emailVerified&&DEFAULT_ADMIN_EMAILS.includes((u.email||'').toLowerCase())));}
+// Échappe un texte avant de l'insérer dans du HTML (les données viennent des utilisateurs)
+function esc(v){return String(v??'').replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));}
+try{localStorage.removeItem('washdesk_admin_emails');}catch(e){}
 
 // ═══ THEME ═══
 function toggleTheme(){
@@ -686,7 +694,7 @@ const email=document.getElementById('adm-email').value.trim();
 const pass=document.getElementById('adm-pass').value;
 const err=document.getElementById('adm-err');
 err.textContent='';
-if(!getAdminEmails().includes(email)){err.textContent='Accès non autorisé pour cet email';return;}
+if(!getAdminEmails().includes(email.toLowerCase())){err.textContent='Accès non autorisé pour cet email';return;}
 auth.signInWithEmailAndPassword(email,pass).catch(e=>{
 const msgs={'auth/wrong-password':'Mot de passe incorrect','auth/user-not-found':'Email introuvable','auth/invalid-credential':'Identifiants incorrects','auth/too-many-requests':'Trop de tentatives'};
 err.textContent=msgs[e.code]||'Erreur de connexion';
@@ -694,13 +702,20 @@ err.textContent=msgs[e.code]||'Erreur de connexion';
 }
 function doAdminLogout(){auth.signOut();}
 auth.onAuthStateChanged(user=>{
-if(user&&getAdminEmails().includes(user.email)){
+if(user&&isAdminUser(user)){
 document.getElementById('login-screen').style.display='none';
 document.getElementById('app').style.display='block';
 document.getElementById('sb-user-email').textContent=user.email;
 initTheme();
 loadAll();
-}else if(user){auth.signOut();}
+}else if(user){
+const err=document.getElementById('adm-err');
+if(err&&getAdminEmails().includes((user.email||'').toLowerCase())&&!user.emailVerified){
+user.sendEmailVerification().catch(()=>{});
+err.textContent='Adresse e-mail non vérifiée : un lien de vérification vient de vous être envoyé.';
+}
+auth.signOut();
+}
 else{document.getElementById('login-screen').style.display='flex';document.getElementById('app').style.display='none';}
 });
 
@@ -762,7 +777,7 @@ document.getElementById('chart-plans').innerHTML=Object.entries(planCount).map((
 
 // Recent
 const recent=allUsers.slice().sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')).slice(0,5);
-document.getElementById('dash-recent-users').innerHTML=recent.length?`<table style="width:100%"><thead><tr>${['Nom','Entreprise','Plan','Date'].map(h=>`<th style="text-align:left;padding:8px 0;font-size:.68rem;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;">${h}</th>`).join('')}</tr></thead><tbody>${recent.map(u=>`<tr><td style="padding:8px 0;font-size:.83rem;">${u.prenom||''} ${u.nom||''}</td><td style="font-size:.8rem;color:var(--text3);">${u.entreprise||'—'}</td><td>${planBadge(u.plan)}</td><td style="font-size:.74rem;color:var(--text3);">${u.createdAt?new Date(u.createdAt).toLocaleDateString('fr-FR'):'—'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty"><div class="eico">👥</div>Aucun utilisateur</div>';
+document.getElementById('dash-recent-users').innerHTML=recent.length?`<table style="width:100%"><thead><tr>${['Nom','Entreprise','Plan','Date'].map(h=>`<th style="text-align:left;padding:8px 0;font-size:.68rem;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;">${h}</th>`).join('')}</tr></thead><tbody>${recent.map(u=>`<tr><td style="padding:8px 0;font-size:.83rem;">${esc(u.prenom)} ${esc(u.nom)}</td><td style="font-size:.8rem;color:var(--text3);">${esc(u.entreprise||'—')}</td><td>${planBadge(u.plan)}</td><td style="font-size:.74rem;color:var(--text3);">${u.createdAt?new Date(u.createdAt).toLocaleDateString('fr-FR'):'—'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty"><div class="eico">👥</div>Aucun utilisateur</div>';
 }
 
 function planBadge(plan){
@@ -813,17 +828,17 @@ else expBadge=`<span style="font-size:.75rem;color:var(--text3);">${expDate.toLo
 }
 const isNew=(u.createdAt||'').startsWith(new Date().toISOString().slice(0,7));
 return `<tr>
-<td><div style="font-weight:500;">${u.prenom||''} ${u.nom||''} ${isNew?'<span class="badge b-new" style="font-size:.58rem;">NEW</span>':''}</div><div style="font-size:.7rem;color:var(--text3);font-family:'JetBrains Mono';">${(u.uid||'').slice(0,10)}…</div></td>
-<td style="color:var(--text2);">${u.entreprise||'—'}</td>
-<td style="font-size:.8rem;color:var(--text2);">${u.email||'—'}</td>
-<td style="font-size:.8rem;color:var(--text3);">${u.tel||'—'}</td>
+<td><div style="font-weight:500;">${esc(u.prenom)} ${esc(u.nom)} ${isNew?'<span class="badge b-new" style="font-size:.58rem;">NEW</span>':''}</div><div style="font-size:.7rem;color:var(--text3);font-family:'JetBrains Mono';">${esc((u.uid||'').slice(0,10))}…</div></td>
+<td style="color:var(--text2);">${esc(u.entreprise||'—')}</td>
+<td style="font-size:.8rem;color:var(--text2);">${esc(u.email||'—')}</td>
+<td style="font-size:.8rem;color:var(--text3);">${esc(u.tel||'—')}</td>
 <td>${planBadge(u.plan)}</td>
 <td style="font-size:.78rem;color:var(--text3);">${u.createdAt?new Date(u.createdAt).toLocaleDateString('fr-FR'):'—'}</td>
 <td>${expBadge}</td>
 <td><div class="row-actions">
-<button class="btn btn-ghost" onclick="openUserModal('${u.uid}')" title="Fiche">👁</button>
-<button class="btn btn-gold" onclick='openEmailModal("${u.email}","${((u.prenom||'')+' '+(u.nom||'')).trim()}")' title="Email">📧</button>
-${isPaid?`<button class="btn btn-red" onclick="quickDeactivate('${u.uid}')" title="Désactiver">⛔</button>`:`<button class="btn btn-green" onclick="quickActivate('${u.uid}')" title="Activer Pro 1 mois">⭐</button><button class="btn btn-purple" onclick="giftProAccess('${u.uid}')" title="Offrir illimité">🎁</button>`}
+<button class="btn btn-ghost" onclick="openUserModal('${esc(u.uid)}')" title="Fiche">👁</button>
+<button class="btn btn-gold" onclick="openEmailToUser('${esc(u.uid)}')" title="Email">📧</button>
+${isPaid?`<button class="btn btn-red" onclick="quickDeactivate('${esc(u.uid)}')" title="Désactiver">⛔</button>`:`<button class="btn btn-green" onclick="quickActivate('${esc(u.uid)}')" title="Activer Pro 1 mois">⭐</button><button class="btn btn-purple" onclick="giftProAccess('${esc(u.uid)}')" title="Offrir illimité">🎁</button>`}
 </div></td>
 </tr>`;
 }).join('');
@@ -905,6 +920,9 @@ document.getElementById('em-subject').value='';
 document.getElementById('em-body').value=`Bonjour ${name},\n\n`;
 document.getElementById('email-modal').classList.add('open');
 }
+// Les adresses sont relues dans les données, jamais passées par le HTML
+function openEmailToUser(uid){const u=allUsers.find(x=>x.uid===uid);if(u)openEmailModal(u.email||'',((u.prenom||'')+' '+(u.nom||'')).trim());}
+function openEmailToMsg(id){const m=allMessages.find(x=>x.id===id);if(m)openEmailModal(m.email||'',m.nom||'');}
 function closeEmailModal(){document.getElementById('email-modal').classList.remove('open');}
 function sendEmail(){
 const to=document.getElementById('em-to').value;
@@ -930,7 +948,7 @@ const rg=(title,color,users,emoji)=>{
 if(!users.length)return'';
 return`<div class="card" style="margin-bottom:14px;"><div class="card-title" style="color:${color};">${emoji} ${title} (${users.length})</div>
 <table style="width:100%"><thead><tr><th style="text-align:left;padding:6px 0;font-size:.68rem;color:var(--text3);">Nom</th><th style="text-align:left;padding:6px 0;font-size:.68rem;color:var(--text3);">Email</th><th style="text-align:left;padding:6px 0;font-size:.68rem;color:var(--text3);">Expiration</th><th></th></tr></thead><tbody>
-${users.map(u=>`<tr><td style="padding:8px 0;font-size:.83rem;">${u.prenom||''} ${u.nom||''}</td><td style="font-size:.8rem;color:var(--text3);">${u.email||'—'}</td><td style="font-size:.78rem;color:${color};">${u.d<0?'Expiré il y a '+Math.abs(u.d)+'j':u.d+'j restants'}</td><td><div class="row-actions"><button class="btn btn-green" onclick="quickActivate('${u.uid}')">⭐ Renouveler</button><button class="btn btn-ghost" onclick='openEmailModal("${u.email}","${((u.prenom||'')+' '+(u.nom||'')).trim()}")'>📧</button></div></td></tr>`).join('')}
+${users.map(u=>`<tr><td style="padding:8px 0;font-size:.83rem;">${esc(u.prenom)} ${esc(u.nom)}</td><td style="font-size:.8rem;color:var(--text3);">${esc(u.email||'—')}</td><td style="font-size:.78rem;color:${color};">${u.d<0?'Expiré il y a '+Math.abs(u.d)+'j':u.d+'j restants'}</td><td><div class="row-actions"><button class="btn btn-green" onclick="quickActivate('${esc(u.uid)}')">⭐ Renouveler</button><button class="btn btn-ghost" onclick="openEmailToUser('${esc(u.uid)}')">📧</button></div></td></tr>`).join('')}
 </tbody></table></div>`;
 };
 el.innerHTML=rg('Expirés','var(--red)',groups.expired,'🔴')+rg('Expirent dans 7j','var(--gold)',groups.week,'🟡')+rg('Expirent dans 30j','var(--text2)',groups.month,'🔵')||((!groups.expired.length&&!groups.week.length&&!groups.month.length)?'<div class="empty"><div class="eico">✅</div>Aucune expiration imminente !</div>':'');
@@ -944,7 +962,7 @@ const mrr=paidUsers.reduce((s,u)=>s+(planPrices[u.plan]||0),0);
 document.getElementById('rev-mrr').textContent=fmt(mrr);
 document.getElementById('rev-arr').textContent=fmt(mrr*12);
 document.getElementById('rev-stripe').textContent=fmt(mrr*0.972);
-document.getElementById('rev-list').innerHTML=paidUsers.length?`<table style="width:100%"><thead><tr>${['Nom','Email','Plan','Expiration','MRR'].map(h=>`<th style="text-align:left;font-size:.68rem;color:var(--text3);padding:8px 0;">${h}</th>`).join('')}</tr></thead><tbody>${paidUsers.map(u=>`<tr><td style="padding:8px 0;font-size:.83rem;">${u.prenom||''} ${u.nom||''}</td><td style="font-size:.8rem;color:var(--text3);">${u.email||'—'}</td><td>${planBadge(u.plan)}</td><td style="font-size:.78rem;color:var(--text3);">${u.expiresAt?new Date(u.expiresAt).toLocaleDateString('fr-FR'):'Illimité'}</td><td style="font-family:'JetBrains Mono';color:var(--green);">${fmt(planPrices[u.plan]||0)}</td></tr>`).join('')}<tr><td colspan="4" style="padding-top:12px;font-weight:600;font-size:.85rem;">Total MRR</td><td style="font-family:'JetBrains Mono';font-weight:700;color:var(--green);font-size:1rem;padding-top:12px;">${fmt(mrr)}</td></tr></tbody></table>`:'<div class="empty"><div class="eico">💰</div>Aucun abonné payant pour l\'instant</div>';
+document.getElementById('rev-list').innerHTML=paidUsers.length?`<table style="width:100%"><thead><tr>${['Nom','Email','Plan','Expiration','MRR'].map(h=>`<th style="text-align:left;font-size:.68rem;color:var(--text3);padding:8px 0;">${h}</th>`).join('')}</tr></thead><tbody>${paidUsers.map(u=>`<tr><td style="padding:8px 0;font-size:.83rem;">${esc(u.prenom)} ${esc(u.nom)}</td><td style="font-size:.8rem;color:var(--text3);">${esc(u.email||'—')}</td><td>${planBadge(u.plan)}</td><td style="font-size:.78rem;color:var(--text3);">${u.expiresAt?new Date(u.expiresAt).toLocaleDateString('fr-FR'):'Illimité'}</td><td style="font-family:'JetBrains Mono';color:var(--green);">${fmt(planPrices[u.plan]||0)}</td></tr>`).join('')}<tr><td colspan="4" style="padding-top:12px;font-weight:600;font-size:.85rem;">Total MRR</td><td style="font-family:'JetBrains Mono';font-weight:700;color:var(--green);font-size:1rem;padding-top:12px;">${fmt(mrr)}</td></tr></tbody></table>`:'<div class="empty"><div class="eico">💰</div>Aucun abonné payant pour l\'instant</div>';
 }
 
 // ═══ MESSAGES ═══
@@ -966,18 +984,18 @@ el.innerHTML=allMessages.map(m=>`<div class="card" style="margin-bottom:10px;${m
 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
 <div style="flex:1;">
 <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
-<strong style="color:var(--text);">${m.nom||'—'}</strong>
-<span style="font-size:.75rem;color:var(--text3);">${m.email||''}</span>
+<strong style="color:var(--text);">${esc(m.nom||'—')}</strong>
+<span style="font-size:.75rem;color:var(--text3);">${esc(m.email)}</span>
 ${!m.lu?'<span class="badge b-new">Nouveau</span>':''}
 <span style="font-size:.72rem;color:var(--text3);margin-left:auto;">${m.createdAt?new Date(m.createdAt).toLocaleDateString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}</span>
 </div>
-<div style="font-size:.78rem;color:var(--text2);margin-bottom:6px;font-weight:500;">📌 ${m.sujet||'—'}</div>
-<div style="font-size:.84rem;color:var(--text2);line-height:1.6;">${m.message||'—'}</div>
+<div style="font-size:.78rem;color:var(--text2);margin-bottom:6px;font-weight:500;">📌 ${esc(m.sujet||'—')}</div>
+<div style="font-size:.84rem;color:var(--text2);line-height:1.6;white-space:pre-wrap;word-break:break-word;">${esc(m.message||'—')}</div>
 </div>
 <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
-<button class="btn btn-primary" onclick='openEmailModal("${m.email}","${m.nom||''}")'>📧 Répondre</button>
-${!m.lu?`<button class="btn btn-ghost" onclick="markRead('${m.id}')">✓ Lu</button>`:''}
-<button class="btn btn-red" onclick="deleteMsg('${m.id}')">🗑</button>
+<button class="btn btn-primary" onclick="openEmailToMsg('${esc(m.id)}')">📧 Répondre</button>
+${!m.lu?`<button class="btn btn-ghost" onclick="markRead('${esc(m.id)}')">✓ Lu</button>`:''}
+<button class="btn btn-red" onclick="deleteMsg('${esc(m.id)}')">🗑</button>
 </div>
 </div>
 </div>`).join('');
@@ -1083,8 +1101,8 @@ ${c.active?'<span class="badge b-active">Actif</span>':'<span class="badge b-fre
 <button class="btn btn-red" onclick="deleteCode('${c.id}')">🗑</button>
 </div>
 </div>
-${c.note?`<div style="font-size:.78rem;color:var(--text3);margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">📝 ${c.note}</div>`:''}
-${c.usedBy&&c.usedBy.length?`<div style="font-size:.74rem;color:var(--text3);margin-top:4px;">Utilisé par : ${c.usedBy.join(', ')}</div>`:''}
+${c.note?`<div style="font-size:.78rem;color:var(--text3);margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">📝 ${esc(c.note)}</div>`:''}
+${c.usedBy&&c.usedBy.length?`<div style="font-size:.74rem;color:var(--text3);margin-top:4px;">Utilisé par : ${esc(c.usedBy.join(', '))}</div>`:''}
 </div>`).join('');
 }
 function copyCode(code){navigator.clipboard.writeText(code).then(()=>toast('✓ Code copié !','ok'));}
@@ -1094,21 +1112,13 @@ async function deleteCode(id){if(!confirm('Supprimer ce code ?'))return;await db
 // ═══ SETTINGS ═══
 function renderSettings(){
 const emails=getAdminEmails();
-document.getElementById('admin-emails-list').innerHTML=emails.map((e,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:.84rem;color:var(--text2);"><span>${e}</span>${i>0?`<button class="btn btn-red" onclick="removeAdminEmail(${i})" style="padding:4px 8px;">✕</button>`:''}</div>`).join('');
+document.getElementById('admin-emails-list').innerHTML=emails.map(e=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:.84rem;color:var(--text2);">${esc(e)}</div>`).join('');
 }
-function addAdminEmail(){
-const email=document.getElementById('new-admin-email').value.trim();
-if(!email||!email.includes('@')){toast('Email invalide','err');return;}
-const emails=getAdminEmails();if(emails.includes(email)){toast('Déjà dans la liste','err');return;}
-emails.push(email);localStorage.setItem('washdesk_admin_emails',JSON.stringify(emails));
-document.getElementById('new-admin-email').value='';renderSettings();toast('✓ Admin ajouté','ok');
-}
-function removeAdminEmail(i){const emails=getAdminEmails();emails.splice(i,1);localStorage.setItem('washdesk_admin_emails',JSON.stringify(emails));renderSettings();}
 
 // ═══ EXPORT CSV ═══
 function exportCSV(){
 const headers=['Prénom','Nom','Email','Téléphone','Entreprise','Plan','Date inscription','Expiration'];
-const rows=filteredUsers.map(u=>[u.prenom||'',u.nom||'',u.email||'',u.tel||'',u.entreprise||'',u.plan||'starter',u.createdAt?new Date(u.createdAt).toLocaleDateString('fr-FR'):'',u.expiresAt?new Date(u.expiresAt).toLocaleDateString('fr-FR'):''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';'));
+const rows=filteredUsers.map(u=>[u.prenom||'',u.nom||'',u.email||'',u.tel||'',u.entreprise||'',u.plan||'starter',u.createdAt?new Date(u.createdAt).toLocaleDateString('fr-FR'):'',u.expiresAt?new Date(u.expiresAt).toLocaleDateString('fr-FR'):''].map(v=>{let t=String(v);if(/^[=+\-@\t\r]/.test(t))t="'"+t; /* anti-injection de formules Excel */ return '"'+t.replace(/"/g,'""')+'"';}).join(';'));
 const csv=[headers.join(';'),...rows].join('\n');
 const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='washdesk_users_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
@@ -1117,7 +1127,11 @@ toast('✓ CSV exporté','ok');
 
 // ═══ TEMPLATES EMAIL ═══
 const FUNCTIONS_BASE = "https://us-central1-cleancar-lyon.cloudfunctions.net";
-const ADMIN_TOKEN = "washdesk-admin-2026";
+// Les fonctions admin vérifient côté serveur que la requête vient d'un compte admin connecté
+async function adminAuthHeaders(extra){
+const tok=auth.currentUser?await auth.currentUser.getIdToken():'';
+return Object.assign({},extra||{},{'Authorization':'Bearer '+tok});
+}
 let currentTplType = null;
 let allTemplates = {};
 let savedSelection = null;
@@ -1142,7 +1156,7 @@ async function loadTemplates(){
 async function initTemplates(){
   if(!confirm("Réinitialiser tous les templates aux valeurs par défaut ?"))return;
   try{
-    const resp=await fetch(FUNCTIONS_BASE+"/initEmailTemplates",{method:"GET",headers:{"x-admin-token":ADMIN_TOKEN}});
+    const resp=await fetch(FUNCTIONS_BASE+"/initEmailTemplates",{method:"GET",headers:await adminAuthHeaders()});
     const data=await resp.json();
     if(data.success){toast("✓ Templates initialisés !","ok");await loadTemplates();}
     else toast("Erreur : "+data.error,"err");
@@ -1254,8 +1268,8 @@ async function saveTpl(){
   if(!subject||!body){toast("Sujet et corps obligatoires","err");return;}
   try{
     const resp=await fetch(FUNCTIONS_BASE+"/saveEmailTemplate",{
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({type:currentTplType,subject,body,adminToken:ADMIN_TOKEN})
+      method:"POST",headers:await adminAuthHeaders({"Content-Type":"application/json"}),
+      body:JSON.stringify({type:currentTplType,subject,body})
     });
     const data=await resp.json();
     if(data.success){
@@ -1319,7 +1333,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;background:#f0f3f8;color:#132
 async function resetTpl(){
   if(!currentTplType||!confirm("Réinitialiser ce template aux valeurs par défaut ?"))return;
   try{
-    const resp=await fetch(FUNCTIONS_BASE+"/initEmailTemplates",{method:"GET",headers:{"x-admin-token":ADMIN_TOKEN}});
+    const resp=await fetch(FUNCTIONS_BASE+"/initEmailTemplates",{method:"GET",headers:await adminAuthHeaders()});
     const data=await resp.json();
     if(data.success){await loadTemplates();switchTplTab(currentTplType);toast("✓ Réinitialisé","ok");}
     else toast("Erreur","err");
