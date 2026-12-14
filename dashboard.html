@@ -3640,7 +3640,7 @@ if(!upcoming.length){nxEl.innerHTML='<div style="color:var(--text3);font-size:.8
 else{nxEl.innerHTML=upcoming.map(r=>{const cl=r.clientId?D.clients.find(c=>c.id===r.clientId):null;
 const isToday=r.date===todayStr;
 return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:${isToday?'var(--primaryLight)':'var(--bg3)'};border-radius:6px;margin-bottom:3px;cursor:pointer;font-size:.82rem;" onclick="openPrestaModal(${r.id})">
-<span style="font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--primary);min-width:72px;">${r.date.slice(5)} ${(r.heure||'').slice(0,5)}</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--primary);min-width:72px;">${r.date.slice(8,10)}/${r.date.slice(5,7)} ${(r.heure||'').slice(0,5)}</span>
 <span style="font-weight:500;">${cl?cl.nom:(r.nom||'—')}</span>
 <span style="font-size:.72rem;color:var(--text3);margin-left:auto;">${r.typePresta||r.voiture||''}</span>
 </div>`;}).join('');}
