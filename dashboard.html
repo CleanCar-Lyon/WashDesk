@@ -312,13 +312,16 @@ tbody tr:last-child td{border-bottom:none;}
 .row-act-placeholder{display:none;}
 
 .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.2px;}
-.b-pro{background:rgba(0,53,122,.1);color:var(--primary);}
+.b-pro{background:var(--primaryLight);color:var(--primary);box-shadow:inset 0 0 0 1px var(--border2);}
 .b-perso{background:var(--greenBg);color:var(--green);}
 .b-oui{background:var(--greenBg);color:var(--green);}
 .b-non{background:var(--redBg);color:var(--red);}
 .b-att{background:var(--orangeBg);color:var(--orange);}
 
 .row-act{display:flex;gap:4px;white-space:nowrap;}
+/* Cellule d'actions de tableau : reste une vraie cellule (bordure et hauteur alignées sur la ligne) */
+td.row-act{display:table-cell;}
+td.row-act button+button{margin-left:4px;}
 .row-act button{padding:5px 8px;border:1px solid var(--border2);border-radius:6px;cursor:pointer;font-size:.78rem;transition:all .15s;background:var(--bg3);color:var(--text);vertical-align:middle;display:inline-flex;align-items:center;}
 .row-act button:hover{background:var(--primaryLight);border-color:var(--text);}
 
@@ -346,6 +349,9 @@ tbody tr:last-child td{border-bottom:none;}
 .chart-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,53,122,.06);}
 .card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;color:var(--text);}
 .card+.card{margin-top:16px;}
+/* Cartes côte à côte dans une grille : pas de décalage vertical */
+[style*="display:grid"]>.card+.card,.mk-grid>.card+.card{margin-top:0;}
+@media(max-width:768px){.mk-grid{grid-template-columns:1fr !important;}}
 .card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;color:var(--text);margin-bottom:4px;}
 .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
 @media(max-width:640px){.card-grid{grid-template-columns:1fr;}}
@@ -400,6 +406,9 @@ body.light-mode .client-card{box-shadow:0 1px 4px rgba(19,32,61,.08);}
 .cc-info{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--text2);}
 .cc-info span{display:flex;align-items:center;gap:6px;}
 .cc-stats{display:flex;gap:16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);}
+#cl-grid .cc-stats{margin-top:auto;}
+#cl-grid .client-card{display:flex;flex-direction:column;}
+#cl-grid .cc-info{margin-bottom:12px;}
 .cc-stat{text-align:center;flex:1;}
 .cc-stat .v{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.9rem;}
 .cc-stat .l{font-size:.65rem;color:var(--text3);text-transform:uppercase;margin-top:1px;}
@@ -421,7 +430,12 @@ body.light-mode .client-card{box-shadow:0 1px 4px rgba(19,32,61,.08);}
 .sidebar{transform:translateX(-100%);}
 .sidebar.open{transform:translateX(0);}
 .main{margin-left:0;padding:10px;padding-top:56px;}
-.global-search{left:0;right:0;width:100%;}
+.global-search{left:0;right:0;width:100%;padding-left:62px;}
+.gs-spacer{display:none;}
+.res-tabbar{flex-wrap:wrap;justify-content:flex-start !important;}
+#res-save-bar{left:0 !important;padding:10px 12px !important;gap:10px;}
+#res-save-bar .btn{padding:10px 14px !important;font-size:.82rem !important;}
+.unpaid-banner{font-size:.78rem;padding:10px 12px !important;}
 .sync-bar{left:0;}
 
 /* ── EMPÊCHER SCROLL HORIZONTAL ── */
@@ -430,9 +444,14 @@ body,html,.main,.page{overflow-x:hidden !important;}
 .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:calc(100vw - 20px);}
 
 /* ── TABLEAUX ── */
-tbody td{padding:7px 8px;font-size:.75rem;white-space:normal;word-break:break-word;}
+/* Tableaux : défilement horizontal plutôt que des mots coupés en morceaux */
+tbody td{padding:7px 8px;font-size:.75rem;white-space:nowrap;word-break:normal;}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.tbl-wrap table,.tbl-scroll table{max-width:none;}
+.badge{white-space:nowrap;}
 thead th{padding:7px 8px;font-size:.6rem;white-space:nowrap;}
 .row-act{white-space:nowrap;display:flex;gap:4px;}
+td.row-act{display:table-cell;}
 .row-act button{padding:5px 7px;}
 
 /* ── STATS ── */
@@ -533,7 +552,8 @@ thead th{padding:7px 8px;font-size:.6rem;white-space:nowrap;}
 }
 
 @media(max-width:400px){
-.stats{grid-template-columns:1fr;}
+.stats{grid-template-columns:1fr 1fr;gap:8px;}
+.stat{padding:10px;}
 .stat .sv{font-size:.95rem;}
 html{font-size:13px;}
 .page-head .actions .btn{font-size:.72rem;padding:8px 6px;}
@@ -857,7 +877,7 @@ html{font-size:13px;}
 .sync-progress{background:var(--primary);padding:10px 20px;display:flex;align-items:center;gap:12px;color:#fff;}
 .sync-progress .sp-bar{flex:1;height:6px;background:rgba(255,255,255,.3);border-radius:3px;overflow:hidden;}
 .sync-progress .sp-fill{height:100%;background:#fff;border-radius:3px;transition:width .3s;}
-.sync-progress .sp-pct{font-family:'JetBrains Mono';font-size:.82rem;font-weight:600;min-width:40px;}
+.sync-progress .sp-pct{font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:600;min-width:40px;}
 .sync-done{background:var(--green);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:8px;font-weight:500;}
 @media(max-width:800px){.sync-bar{left:0;}}
 @media(max-width:768px){.ld-nav-links{display:none;}.ld-feat-grid{grid-template-columns:1fr;}.ld-price-grid{grid-template-columns:1fr;}.ld-mock-stats{grid-template-columns:repeat(2,1fr);}.plan-grid{grid-template-columns:1fr;}.ld-footer{flex-direction:column;text-align:center;}}
@@ -1322,7 +1342,7 @@ window.addEventListener('error', function(e){
 <input type="text" id="gs-input" placeholder="Recherche globale : clients, prestations, devis, factures..." oninput="globalSearch()" onfocus="document.getElementById('gs-results').style.display='block'" onblur="setTimeout(()=>document.getElementById('gs-results').style.display='none',200)">
 <div class="gs-results" id="gs-results" style="display:none;"></div>
 </div>
-<div style="height:50px;"></div>
+<div class="gs-spacer" style="height:50px;"></div>
 
 <!-- ═══ ACCUEIL ═══ -->
 <div class="page active" id="p-accueil">
@@ -1345,7 +1365,7 @@ window.addEventListener('error', function(e){
 <!-- Today + Next RDV -->
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
 <div class="chart-box" style="margin-bottom:0;">
-  <div class="ct"><i data-lucide="calendar" style="width:22px;height:22px;pointer-events:none;"></i> Aujourd'hui</div>
+  <div class="ct"><i data-lucide="calendar" style="width:13px;height:13px;pointer-events:none;"></i> Aujourd'hui</div>
   <div id="acc-today"></div>
 </div>
 <div class="chart-box" style="margin-bottom:0;">
@@ -1356,14 +1376,14 @@ window.addEventListener('error', function(e){
 
 <!-- Weekly planning -->
 <div class="chart-box">
-  <div class="ct">📆 Planning de la semaine</div>
+  <div class="ct"><i data-lucide="calendar-days" style="width:13px;height:13px;pointer-events:none;"></i> Planning de la semaine</div>
   <div id="acc-week" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;overflow-x:auto;"></div>
 </div>
 
 <!-- Alerts + Activity -->
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
 <div class="chart-box" style="margin-bottom:0;">
-  <div class="ct"><i data-lucide="alert-triangle" style="width:13px;height:13px;pointer-events:none;"></i>️ Alertes</div>
+  <div class="ct"><i data-lucide="alert-triangle" style="width:13px;height:13px;pointer-events:none;"></i> Alertes</div>
   <div id="acc-alerts"></div>
 </div>
 <div class="chart-box" style="margin-bottom:0;">
@@ -1393,7 +1413,7 @@ window.addEventListener('error', function(e){
 <!-- Carte zone d'intervention compact -->
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
 <div class="chart-box" style="margin-bottom:0;">
-  <div class="ct"><i data-lucide="map" style="width:13px;height:13px;pointer-events:none;"></i>️ Zones d'intervention</div>
+  <div class="ct"><i data-lucide="map" style="width:13px;height:13px;pointer-events:none;"></i> Zones d'intervention</div>
   <div id="carte-container" style="width:100%;height:250px;border-radius:8px;overflow:hidden;background:var(--bg3);">
   <div id="carte-map" style="width:100%;height:100%;"></div>
   </div>
@@ -1588,11 +1608,11 @@ window.addEventListener('error', function(e){
 <!-- Marketing -->
 <div class="page" id="p-marketing">
 <div class="page-head"><h1><span>Marketing</span></h1></div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+<div class="mk-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch;">
 
 <!-- EMAILING -->
 <div class="card" style="padding:24px;">
-<h3 style="margin-bottom:4px;"><i data-lucide="mail" style="width:13px;height:13px;pointer-events:none;"></i> Emailing publicitaire</h3>
+<h3 style="margin-bottom:4px;display:flex;align-items:center;gap:8px;"><i data-lucide="mail" style="width:16px;height:16px;pointer-events:none;"></i> Emailing publicitaire</h3>
 <p style="color:var(--text3);font-size:.82rem;margin-bottom:14px;">Envoyez des emails promotionnels à vos clients.</p>
 <div class="fi"><label>Objet de l'email</label><input id="mk-objet" placeholder=""></div>
 <div class="fi"><label>Message</label><textarea id="mk-msg" rows="4" placeholder="Bonjour, profitez de notre offre..."></textarea></div>
@@ -1612,7 +1632,7 @@ window.addEventListener('error', function(e){
 
 <!-- SMS -->
 <div class="card" style="padding:24px;">
-<h3 style="margin-bottom:4px;">⭐ Demande d'avis Google (SMS)</h3>
+<h3 style="margin-bottom:4px;display:flex;align-items:center;gap:8px;"><i data-lucide="star" style="width:16px;height:16px;pointer-events:none;"></i> Demande d'avis Google (SMS)</h3>
 <p style="color:var(--text3);font-size:.82rem;margin-bottom:14px;">Envoyez des SMS pour demander des avis Google.</p>
 <div class="fi"><label>Lien Google My Business</label><input id="mk-gmb" placeholder="https://g.page/r/..."></div>
 <div class="fi"><label>Message SMS</label><textarea id="mk-sms" rows="3" placeholder="Bonjour ! Merci pour votre confiance..."></textarea></div>
@@ -1748,7 +1768,7 @@ Voir ma page de réservation
 <div id="res-content" style="padding-bottom:80px;">
 
 <!-- Barre d'onglets centrée -->
-<div style="display:flex;justify-content:center;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:20px;overflow-x:auto;gap:2px;">
+<div class="res-tabbar" style="display:flex;justify-content:safe center;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:20px;overflow-x:auto;gap:2px;">
 <button class="res-main-tab active" onclick="switchResMainTab('perso')" id="res-mtab-perso">
 <i data-lucide="settings-2" style="width:14px;height:14px;"></i> Personnalisation
 </button>
@@ -1779,12 +1799,12 @@ Voir ma page de réservation
 <div class="card" style="margin-bottom:16px;">
 <div class="card-title">Lien de votre page de réservation</div>
 <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;align-items:center;gap:10px;margin-top:8px;">
-<div id="res-url" style="flex:1;font-family:'JetBrains Mono';font-size:.82rem;color:var(--green);word-break:break-all;"></div>
+<div id="res-url" style="flex:1;font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--green);word-break:break-all;"></div>
 <button class="btn btn-gold btn-sm" onclick="copyResLink()"><i data-lucide="copy" style="width:13px;height:13px;"></i> Copier</button>
 </div>
 <div style="display:flex;align-items:center;gap:8px;margin-top:10px;">
-<span style="font-size:.8rem;color:var(--text3);">washdesk.fr/reservation/</span>
-<input id="res-slug" placeholder="mon-entreprise" style="flex:1;max-width:220px;" oninput="updateResUrl()">
+<span style="font-size:.8rem;color:var(--text3);white-space:nowrap;">washdesk.fr/reservation?slug=</span>
+<input id="res-slug" class="sinput" placeholder="mon-entreprise" style="flex:1;max-width:240px;" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9-]/g,'');updateResUrl()" maxlength="40">
 <button class="btn btn-ghost btn-sm" onclick="saveResSlug()"><i data-lucide="pencil" style="width:12px;height:12px;"></i> Modifier</button>
 </div>
 </div>
@@ -1818,7 +1838,7 @@ Voir ma page de réservation
 <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
 <div style="display:flex;align-items:center;justify-content:space-between;">
 <div>
-<div style="font-size:.85rem;font-weight:500;display:flex;align-items:center;gap:6px;"><i data-lucide="moon" style="width:14px;height:14px;"></i> Mode Dark</div>
+<div style="font-size:.85rem;font-weight:500;display:flex;align-items:center;gap:6px;"><i data-lucide="moon" style="width:14px;height:14px;"></i> Mode sombre</div>
 <div style="font-size:.73rem;color:var(--text3);">Afficher votre page en mode sombre</div>
 </div>
 <label class="res-toggle"><input type="checkbox" id="res-mode-dark"><span class="res-toggle-slider"></span></label>
@@ -1880,7 +1900,7 @@ Voir ma page de réservation
 <div class="fi"><label>Rayon d'intervention</label>
 <div style="display:flex;align-items:center;gap:12px;">
 <input type="range" id="res-rayon" min="1" max="100" value="20" oninput="document.getElementById('res-rayon-val').textContent=this.value" style="flex:1;accent-color:var(--primary);">
-<span style="font-family:'JetBrains Mono';font-weight:700;min-width:60px;" id="res-rayon-val">20</span>
+<span style="font-family:'JetBrains Mono',monospace;font-weight:700;min-width:60px;" id="res-rayon-val">20</span>
 <span style="font-size:.82rem;color:var(--text3);">km</span>
 </div></div>
 </div>
@@ -2063,19 +2083,19 @@ Enregistrer les modifications
 <div class="card">
 <div class="card-title"><i data-lucide="file-text" style="width:13px;height:13px;pointer-events:none;"></i> Mail — Envoi de devis</div>
 <div class="fi" style="margin-top:12px;"><label>Objet</label><input id="mm-dv-objet" placeholder="Votre devis WashDesk N°{numero}"></div>
-<div class="fi"><label>Corps du mail</label><textarea id="mm-dv-body" rows="8" placeholder="Bonjour {nom_client},\n\nVeuillez trouver ci-joint votre devis..."></textarea></div>
+<div class="fi"><label>Corps du mail</label><textarea id="mm-dv-body" rows="8" placeholder="Bonjour {nom_client},&#10;&#10;Veuillez trouver ci-joint votre devis..."></textarea></div>
 </div>
 <!-- Masque facture en attente -->
 <div class="card">
 <div class="card-title"><i data-lucide="mail" style="width:13px;height:13px;pointer-events:none;"></i> Mail — Facture en attente de règlement</div>
 <div class="fi" style="margin-top:12px;"><label>Objet</label><input id="mm-att-objet" placeholder="Facture N°{numero} — {nom_client}"></div>
-<div class="fi"><label>Corps du mail</label><textarea id="mm-att-body" rows="8" placeholder="Bonjour {nom_client},\n\nVeuillez trouver ci-joint..."></textarea></div>
+<div class="fi"><label>Corps du mail</label><textarea id="mm-att-body" rows="8" placeholder="Bonjour {nom_client},&#10;&#10;Veuillez trouver ci-joint..."></textarea></div>
 </div>
 <!-- Masque facture réglée -->
 <div class="card">
 <div class="card-title">✅ Mail — Facture déjà réglée</div>
 <div class="fi" style="margin-top:12px;"><label>Objet</label><input id="mm-reg-objet" placeholder="Reçu de paiement — {numero}"></div>
-<div class="fi"><label>Corps du mail</label><textarea id="mm-reg-body" rows="8" placeholder="Bonjour {nom_client},\n\nNous vous confirmons la bonne réception..."></textarea></div>
+<div class="fi"><label>Corps du mail</label><textarea id="mm-reg-body" rows="8" placeholder="Bonjour {nom_client},&#10;&#10;Nous vous confirmons la bonne réception..."></textarea></div>
 </div>
 </div>
 <!-- Signature mail -->
@@ -2173,7 +2193,7 @@ style="width:100%;padding:10px 13px 10px 36px;background:var(--bg3);border:1px s
 <div class="fi"><label>Catégorie véhicule</label><select id="fp-catv" onchange="recalcPrix()"><option value="">— Aucune —</option></select></div>
 <div class="fi"><label>Nb voitures</label><input type="number" id="fp-nb" value="1" min="1" onchange="onNbVoituresChange()"></div>
 <div class="fi"><label>Prix TTC (€)</label><input type="number" id="fp-prix" step="0.01" oninput="calcPrixFinal()"></div>
-<div class="fi"><label>Prix final</label><div id="fp-prix-final" style="padding:10px;background:var(--bg3);border-radius:6px;font-weight:600;font-family:'JetBrains Mono';">0,00 €</div></div>
+<div class="fi"><label>Prix final</label><div id="fp-prix-final" style="padding:10px;background:var(--bg3);border-radius:6px;font-weight:600;font-family:'JetBrains Mono',monospace;">0,00 €</div></div>
 <div class="fi full" id="fp-multi-wrap" style="display:none;">
 <label>Détail par véhicule</label>
 <div id="fp-multi-vehicles"></div>
@@ -2327,7 +2347,7 @@ style="width:100%;padding:10px 13px 10px 36px;background:var(--bg3);border:1px s
 <div class="fi"><label>Validité (jours)</label><input type="number" id="fdv-validite" value="30"></div>
 <div class="fi"><label>Remise</label><input type="number" id="fdv-remise-val" placeholder="0" min="0" step="0.01" oninput="calcDevisTotal()"></div>
 <div class="fi"><label>&nbsp;</label><select id="fdv-remise-type" onchange="calcDevisTotal()" style="margin-top:8px;"><option value="euro">€ fixe</option><option value="percent">%</option></select></div>
-<div class="fi"><label>Prix final estimé</label><div id="fdv-prix-final" style="padding:10px;background:var(--bg3);border-radius:6px;font-weight:600;font-family:'JetBrains Mono';">0,00 €</div></div>
+<div class="fi"><label>Prix final estimé</label><div id="fdv-prix-final" style="padding:10px;background:var(--bg3);border-radius:6px;font-weight:600;font-family:'JetBrains Mono',monospace;">0,00 €</div></div>
 <div class="fi"><label>Statut</label><select id="fdv-statut"><option value="en_attente">En attente</option><option value="valide">Validé</option><option value="refuse">Refusé</option></select></div>
 <div class="fi full"><label>Adresse d'intervention</label><input id="fdv-adr" placeholder="Adresse où se déroule la prestation"></div>
 <div class="fi full"><label>Notes</label><textarea id="fdv-notes" placeholder="Informations complémentaires..."></textarea></div>
@@ -2388,7 +2408,7 @@ style="width:100%;padding:10px 13px 10px 36px;background:var(--bg3);border:1px s
 <div class="fi full"><label>Objet</label><input id="ffa-objet" placeholder="Ex: Lavage complet — Peugeot 308"></div>
 <div class="fi"><label>Remise</label><input type="number" id="ffa-remise-val" placeholder="0" min="0" step="0.01" oninput="calcFactureTotal()"></div>
 <div class="fi"><label>&nbsp;</label><select id="ffa-remise-type" onchange="calcFactureTotal()" style="margin-top:8px;"><option value="euro">€ fixe</option><option value="percent">%</option></select></div>
-<div class="fi"><label>Total TTC</label><div id="ffa-total-display" style="padding:10px;background:var(--bg3);border-radius:6px;font-weight:700;font-family:'JetBrains Mono';color:var(--primary);">0,00 €</div></div>
+<div class="fi"><label>Total TTC</label><div id="ffa-total-display" style="padding:10px;background:var(--bg3);border-radius:6px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--primary);">0,00 €</div></div>
 <div class="fi"><label>Statut</label><select id="ffa-statut"><option value="envoyee">Envoyée</option><option value="validee">Validée</option><option value="payee">Payée</option></select></div>
 <div class="fi full"><label>Adresse d'intervention</label><input id="ffa-adr" placeholder="Adresse où se déroule la prestation"></div>
 <div class="fi full"><label>Notes</label><textarea id="ffa-notes" placeholder="Informations complémentaires..."></textarea></div>
@@ -2553,7 +2573,7 @@ style="width:100%;padding:10px 13px 10px 36px;background:var(--bg3);border:1px s
 <div class="sync-bar hidden" id="sync-bar">
 <div class="sync-pending" id="sync-pending" style="display:none;"></div>
 <div class="sync-progress" id="sync-progress" style="display:none;">
-<span><i data-lucide="cloud" style="width:13px;height:13px;pointer-events:none;"></i>️ Synchronisation...</span>
+<span><i data-lucide="cloud" style="width:13px;height:13px;pointer-events:none;"></i> Synchronisation...</span>
 <div class="sp-bar"><div class="sp-fill" id="sync-fill" style="width:0%"></div></div>
 <span class="sp-pct" id="sync-pct">0%</span>
 </div>
@@ -2828,11 +2848,10 @@ busy(false);
 }
 // Bouton « Back-office » : visible uniquement pour les comptes administrateurs
 // (l'accès réel est vérifié par les règles Firestore et les fonctions serveur)
-const ADMIN_UID='pIcVcaUPvjSSWVphnsf2Sbk3Yms2';
-const ADMIN_EMAILS=['lilian.bulliod.lb@gmail.com','lilian.bulliod@icloud.com','contact@cleancar-lyon.com'];
+const ADMIN_EMAILS=['lilian.bulliod@icloud.com'];
 function showAdminLink(){
 const u=auth.currentUser;const b=document.getElementById('admin-link-btn');if(!b)return;
-const isAdm=!!u&&(u.uid===ADMIN_UID||(u.emailVerified&&ADMIN_EMAILS.includes((u.email||'').toLowerCase())));
+const isAdm=!!u&&u.emailVerified&&ADMIN_EMAILS.includes((u.email||'').toLowerCase());
 b.style.display=isAdm?'flex':'none';
 }
 function showPlanBadge(){
@@ -3394,6 +3413,8 @@ results.forEach((result,i)=>{
 const col=collections[i];
 if(result.status==='fulfilled'&&result.value.exists&&result.value.data().items){
 D[col]=result.value.data().items;
+if(col==='prestations'&&Array.isArray(D[col]))D[col].forEach(x=>{if(x){x.prix=+x.prix||0;x.nbVoitures=parseInt(x.nbVoitures)||1;}});
+if(col==='operations'&&Array.isArray(D[col]))D[col].forEach(x=>{if(x)x.montant=+x.montant||0;});
 if(result.value.data().items.length>0)hasData=true;
 }
 });
@@ -3548,7 +3569,33 @@ if(!isOpen)el.classList.add('open');
 // CHARTS STORE
 // ═══════════════════════════════════════
 const charts={};
-function makeChart(id,cfg){if(charts[id]){charts[id].destroy();}charts[id]=new Chart(document.getElementById(id),cfg);}
+// Date courte au format français (2026-04-21 → 21/04/2026) pour l'affichage
+function localISO(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function r2(n){return Math.round((+n||0)*100)/100;}
+function tvaRate(t){if(APP.company&&APP.company.tvaExempt)return 0;const v=parseFloat(t);return isNaN(v)?20:v;}
+function lineTTC(desc,qty,puTTC,tva){qty=qty||1;const t=tvaRate(tva);const ttc=r2((+puTTC||0)*qty);return{desc,qty,pu:r2((+puTTC||0)/(1+t/100)),tva:t,ht:r2(ttc/(1+t/100)),ttc};}
+function docTotals(lignes,remiseVal,remiseType){const brut=r2(lignes.reduce((s,l)=>s+(+l.ttc||0),0));const ht=lignes.reduce((s,l)=>s+(+l.ht||0),0);const rem=r2(remiseType==='percent'?brut*(+remiseVal||0)/100:(+remiseVal||0));const ttc=Math.max(0,r2(brut-rem));const ratio=brut>0?ttc/brut:0;return{brut,remise:Math.min(rem,brut),montantHT:r2(ht*ratio),montantTTC:ttc};}
+function dFr(iso){if(!iso||typeof iso!=='string')return iso||'—';const m=iso.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:iso;}
+// Montants des axes au format français (« 1 200 € »)
+function euroTick(v){return Number(v).toLocaleString('fr-FR',{maximumFractionDigits:Math.abs(v)<10&&v%1?1:0})+' €';}
+function makeChart(id,cfg){
+if(charts[id]){charts[id].destroy();}
+const el=document.getElementById(id);if(!el)return;
+const light=document.body.classList.contains('light-mode');
+const grid=light?'rgba(19,32,61,.08)':'rgba(255,255,255,.07)';
+const sc=cfg.options&&cfg.options.scales;
+if(sc){
+// Aucune donnée : un axe lisible (0 à 100 €) au lieu de 0,1 € … 1 €
+const allZero=(cfg.data.datasets||[]).every(ds=>(ds.data||[]).every(v=>!Number(v)));
+Object.values(sc).forEach(ax=>{
+if(ax.grid&&ax.grid.color)ax.grid.color=grid;
+if(ax.ticks&&ax.ticks.callback&&String(ax.ticks.callback).includes("'€'"))ax.ticks.callback=euroTick;
+});
+const vAxis=cfg.options.indexAxis==='y'?sc.x:sc.y;
+if(vAxis&&allZero){vAxis.suggestedMin=0;vAxis.suggestedMax=100;}
+}
+charts[id]=new Chart(el,cfg);
+}
 const GOLD='#f5a623',GOLD2='#e09418',GREEN='#00c97a',RED='#ff4d6a',BLUE='#1a6dff',ORANGE='#f5a623';
 const COLORS=['#1a6dff','#00c97a','#00d4ff','#f5a623','#a855f7','#ec4899','#06b6d4','#f97316','#ff4d6a','#14b8a6'];
 
@@ -3559,7 +3606,7 @@ function renderAccueil(){
 // Barre de progression onboarding
 renderOnbProgressBar();
 
-const p=D.prestations;const now=new Date();const todayStr=now.toISOString().split('T')[0];
+const p=D.prestations;const now=new Date();const todayStr=localISO(now);
 const curMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
 
 // KPI
@@ -3581,7 +3628,7 @@ if(!todayRdv.length){el.innerHTML='<div style="color:var(--text3);font-size:.85r
 else{el.innerHTML=`<div style="font-size:.85rem;color:var(--text2);margin-bottom:8px;">${todayRdv.length} rendez-vous</div>`+
 todayRdv.map(r=>{const cl=r.clientId?D.clients.find(c=>c.id===r.clientId):null;
 return `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg3);border-radius:6px;margin-bottom:4px;cursor:pointer;" onclick="openPrestaModal(${r.id})">
-<span style="font-family:'JetBrains Mono';font-size:.8rem;color:var(--primary);font-weight:600;min-width:45px;">${r.heure||'—'}</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--primary);font-weight:600;min-width:45px;">${r.heure||'—'}</span>
 <span style="font-weight:500;font-size:.85rem;">${cl?cl.nom:(r.nom||'—')}</span>
 <span style="font-size:.75rem;color:var(--text3);margin-left:auto;">${r.typePresta||r.voiture||''}</span>
 </div>`;}).join('');}
@@ -3593,7 +3640,7 @@ if(!upcoming.length){nxEl.innerHTML='<div style="color:var(--text3);font-size:.8
 else{nxEl.innerHTML=upcoming.map(r=>{const cl=r.clientId?D.clients.find(c=>c.id===r.clientId):null;
 const isToday=r.date===todayStr;
 return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:${isToday?'var(--primaryLight)':'var(--bg3)'};border-radius:6px;margin-bottom:3px;cursor:pointer;font-size:.82rem;" onclick="openPrestaModal(${r.id})">
-<span style="font-family:'JetBrains Mono';font-size:.75rem;color:var(--primary);min-width:72px;">${r.date.slice(5)} ${(r.heure||'').slice(0,5)}</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--primary);min-width:72px;">${r.date.slice(5)} ${(r.heure||'').slice(0,5)}</span>
 <span style="font-weight:500;">${cl?cl.nom:(r.nom||'—')}</span>
 <span style="font-size:.72rem;color:var(--text3);margin-left:auto;">${r.typePresta||r.voiture||''}</span>
 </div>`;}).join('');}
@@ -3605,7 +3652,7 @@ const monday=new Date(now);monday.setDate(now.getDate()-(now.getDay()+6)%7);
 let weekHtml='';
 for(let i=0;i<7;i++){
 const d=new Date(monday);d.setDate(monday.getDate()+i);
-const ds=d.toISOString().split('T')[0];
+const ds=localISO(d);
 const isT=ds===todayStr;const indispo=isDateIndispo(ds);
 const dayP=p.filter(x=>x.date===ds);
 const bg=indispo?'var(--redBg)':isT?'var(--primaryLight)':'var(--bg3)';
@@ -3627,7 +3674,7 @@ const impaye30=p.filter(x=>x.reglement!=='OUI'&&x.date&&new Date(x.date)<thirtyA
 if(impaye30.length)alerts.push({icon:'<i data-lucide="circle" style="width:10px;height:10px;color:#ff4d6a;fill:#ff4d6a;pointer-events:none;"></i>',text:`${impaye30.length} prestation(s) impayée(s) depuis +30j — ${fmt(impaye30.reduce((s,x)=>s+x.prix,0))}`});
 const devisOld=D.devis.filter(x=>x.statut==='en_attente'&&x.date&&new Date(x.date)<thirtyAgo);
 if(devisOld.length)alerts.push({icon:'<i data-lucide="circle" style="width:10px;height:10px;color:#f97316;fill:#f97316;pointer-events:none;"></i>',text:`${devisOld.length} devis à relancer (en attente depuis +30j)`});
-const tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);const tomorrowStr=tomorrow.toISOString().split('T')[0];
+const tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);const tomorrowStr=localISO(tomorrow);
 const rdvDemain=p.filter(x=>x.date===tomorrowStr&&x.reglement==='En attente');
 if(rdvDemain.length)alerts.push({icon:'<i data-lucide="circle" style="width:10px;height:10px;color:#f5a623;fill:#f5a623;pointer-events:none;"></i>',text:`${rdvDemain.length} RDV demain non confirmé(s)`});
 const sixtyAgo=new Date(now);sixtyAgo.setDate(sixtyAgo.getDate()-60);
@@ -3643,7 +3690,7 @@ const lastClient=D.clients.length?D.clients[D.clients.length-1]:null;
 const lastDevisVal=D.devis.filter(x=>x.statut==='valide').sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
 const lastFactPay=D.factures.filter(x=>x.statut==='payee').sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
 actEl.innerHTML=[
-lastPresta?`<div style="padding:6px 10px;background:var(--bg3);border-radius:6px;margin-bottom:4px;font-size:.82rem;"><i data-lucide="car" style="width:13px;height:13px;pointer-events:none;"></i> Dernière prestation : <strong>${lastPresta.nom||lastPresta.voiture}</strong> — ${lastPresta.date}</div>`:'',
+lastPresta?`<div style="padding:6px 10px;background:var(--bg3);border-radius:6px;margin-bottom:4px;font-size:.82rem;"><i data-lucide="car" style="width:13px;height:13px;pointer-events:none;"></i> Dernière prestation : <strong>${lastPresta.nom||lastPresta.voiture}</strong> — ${dFr(lastPresta.date)}</div>`:'',
 lastClient?`<div style="padding:6px 10px;background:var(--bg3);border-radius:6px;margin-bottom:4px;font-size:.82rem;"><i data-lucide="user" style="width:13px;height:13px;pointer-events:none;"></i> Dernier client : <strong>${lastClient.nom}</strong></div>`:'',
 lastDevisVal?`<div style="padding:6px 10px;background:var(--bg3);border-radius:6px;margin-bottom:4px;font-size:.82rem;"><i data-lucide="file-text" style="width:13px;height:13px;pointer-events:none;"></i> Dernier devis validé : <strong>${lastDevisVal.numero}</strong> — ${fmt(lastDevisVal.montantTTC)}</div>`:'',
 lastFactPay?`<div style="padding:6px 10px;background:var(--bg3);border-radius:6px;margin-bottom:4px;font-size:.82rem;"><i data-lucide="receipt" style="width:13px;height:13px;pointer-events:none;"></i> Dernière facture payée : <strong>${lastFactPay.numero}</strong> — ${fmt(lastFactPay.montantTTC)}</div>`:''
@@ -3655,8 +3702,8 @@ const dvVal=D.devis.filter(x=>x.statut==='valide');
 const tauxSign=D.devis.length?((dvVal.length/D.devis.length)*100).toFixed(0):0;
 document.getElementById('acc-devis').innerHTML=`
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-<div style="background:var(--orangeBg);padding:10px;border-radius:6px;text-align:center;"><div style="font-size:.7rem;color:var(--orange);">EN ATTENTE</div><div style="font-family:'JetBrains Mono';font-weight:700;color:var(--primary);">${dvAtt.length}</div><div style="font-size:.72rem;color:var(--text3);">${fmt(dvAtt.reduce((s,x)=>s+x.montantTTC,0))}</div></div>
-<div style="background:var(--greenBg);padding:10px;border-radius:6px;text-align:center;"><div style="font-size:.7rem;color:var(--green);">TAUX SIGNATURE</div><div style="font-family:'JetBrains Mono';font-weight:700;color:var(--primary);">${tauxSign}%</div><div style="font-size:.72rem;color:var(--text3);">${dvVal.length}/${D.devis.length} validés</div></div>
+<div style="background:var(--orangeBg);padding:10px;border-radius:6px;text-align:center;"><div style="font-size:.7rem;color:var(--orange);">EN ATTENTE</div><div style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--primary);">${dvAtt.length}</div><div style="font-size:.72rem;color:var(--text3);">${fmt(dvAtt.reduce((s,x)=>s+x.montantTTC,0))}</div></div>
+<div style="background:var(--greenBg);padding:10px;border-radius:6px;text-align:center;"><div style="font-size:.7rem;color:var(--green);">TAUX SIGNATURE</div><div style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--primary);">${tauxSign}%</div><div style="font-size:.72rem;color:var(--text3);">${dvVal.length}/${D.devis.length} validés</div></div>
 </div>`;
 
 // Factures summary
@@ -3665,8 +3712,8 @@ const faRet=D.factures.filter(x=>x.statut!=='payee'&&x.date&&new Date(x.date)<th
 const faLast=D.factures.sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,3);
 document.getElementById('acc-factures').innerHTML=`
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-<div style="background:var(--blueBg);padding:10px;border-radius:6px;text-align:center;"><div style="font-size:.7rem;color:var(--blue);">À ENCAISSER</div><div style="font-family:'JetBrains Mono';font-weight:700;color:var(--primary);">${fmt(faEnv.reduce((s,x)=>s+x.montantTTC,0))}</div><div style="font-size:.72rem;color:var(--text3);">${faEnv.length} factures</div></div>
-<div style="background:${faRet.length?'var(--redBg)':'var(--greenBg)'};padding:10px;border-radius:6px;text-align:center;"><div style="font-size:.7rem;color:${faRet.length?'var(--red)':'var(--green)'};">EN RETARD</div><div style="font-family:'JetBrains Mono';font-weight:700;color:var(--primary);">${faRet.length}</div></div>
+<div style="background:var(--blueBg);padding:10px;border-radius:6px;text-align:center;"><div style="font-size:.7rem;color:var(--blue);">À ENCAISSER</div><div style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--primary);">${fmt(faEnv.reduce((s,x)=>s+x.montantTTC,0))}</div><div style="font-size:.72rem;color:var(--text3);">${faEnv.length} factures</div></div>
+<div style="background:${faRet.length?'var(--redBg)':'var(--greenBg)'};padding:10px;border-radius:6px;text-align:center;"><div style="font-size:.7rem;color:${faRet.length?'var(--red)':'var(--green)'};">EN RETARD</div><div style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--primary);">${faRet.length}</div></div>
 </div>
 ${faLast.length?'<div style="font-size:.72rem;color:var(--text3);margin-bottom:4px;">Dernières factures :</div>'+faLast.map(f=>`<div style="font-size:.8rem;padding:4px 8px;background:var(--bg3);border-radius:4px;margin-bottom:2px;">${f.numero} — ${f.clientNom||'—'} — ${fmt(f.montantTTC)}</div>`).join(''):''}`;
 
@@ -3683,7 +3730,7 @@ return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;
 <div style="font-size:.85rem;font-weight:500;">${cl?cl.nom:'Client #'+cid}</div>
 <div style="height:6px;background:var(--bg3);border-radius:3px;margin-top:3px;"><div style="height:100%;width:${pct}%;background:var(--primary);border-radius:3px;"></div></div>
 </div>
-<span style="font-family:'JetBrains Mono';font-size:.85rem;font-weight:700;color:var(--primary);">${fmt(ca)}</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:700;color:var(--primary);">${fmt(ca)}</span>
 </div>`;}).join('')||'<div style="color:var(--text3);font-size:.85rem;">Aucune donnée</div>';
 // Render carte widget
 setTimeout(renderCarte,100);
@@ -3693,7 +3740,7 @@ setTimeout(renderCarte,100);
 function renderDashCharts(){
 const p=D.prestations;
 // CA par mois
-const mmRaw={};p.forEach(x=>{if(!x.date)return;const d=new Date(x.date);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');mmRaw[k]=(mmRaw[k]||0)+x.prix;});
+const mmRaw={};p.forEach(x=>{if(!x.date)return;const k=String(x.date).slice(0,7);mmRaw[k]=(mmRaw[k]||0)+x.prix;});
 const mmKeys=Object.keys(mmRaw).sort();
 const mmLabels=mmKeys.map(k=>{const[y,m]=k.split('-');return new Date(y,m-1).toLocaleDateString('fr-FR',{month:'short',year:'2-digit'});});
 const mmVals=mmKeys.map(k=>mmRaw[k]);
@@ -3746,7 +3793,7 @@ return `<div class="client-card" ondblclick="openClientModal(${c.id})">
 <div class="cc-top"><div><div class="cc-name">${c.nom}</div><span class="badge ${c.typeClient==='PRO'?'b-pro':'b-perso'}">${c.typeClient}</span></div><div class="row-act"><button onclick="openClientModal(${c.id})"><i data-lucide="pencil" style="width:13px;height:13px;pointer-events:none;"></i></button><button onclick="confirmDel('client',${c.id})"><i data-lucide="trash-2" style="width:13px;height:13px;pointer-events:none;"></i></button></div></div>
 <div class="cc-info">
 ${c.telephone?`<span><i data-lucide="phone" style="width:13px;height:13px;pointer-events:none;"></i> ${c.telephone}</span>`:''}
-${c.email?`<span>✉️ ${c.email}</span>`:''}
+${c.email?`<span><i data-lucide="mail" style="width:13px;height:13px;pointer-events:none;"></i> ${c.email}</span>`:''}
 ${c.entreprise?`<span><i data-lucide="building-2" style="width:13px;height:13px;pointer-events:none;"></i> ${c.entreprise}</span>`:''}
 ${c.adresse?`<span><i data-lucide="map-pin" style="width:13px;height:13px;pointer-events:none;"></i> ${c.adresse}</span>`:''}
 </div>
@@ -3911,7 +3958,7 @@ document.getElementById('pr-stats').innerHTML=`
 <div class="stat blue"><div class="sl">Prestations</div><div class="sv">${items.length}</div></div>
 <div class="stat green"><div class="sl">Véhicules</div><div class="sv">${items.reduce((s,x)=>s+x.nbVoitures,0)}</div></div>`;
 // month filter
-const mset=new Set();D.prestations.forEach(x=>{if(x.date){const d=new Date(x.date);mset.add(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));}});
+const mset=new Set();D.prestations.forEach(x=>{if(x.date){mset.add(String(x.date).slice(0,7));}});
 const ms=document.getElementById('pr-fm');if(ms.options.length<=1){Array.from(mset).sort().reverse().forEach(m=>{const[y,mo]=m.split('-');ms.add(new Option(new Date(y,mo-1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}),m));});}
 
 // Build header dynamically
@@ -3928,14 +3975,14 @@ const optsLabel=opts.length?' <span style="color:var(--primary);font-size:.7rem;
 const vehiculeCell=x.multiVehicles&&x.multiVehicles.length>1?`<span style="background:var(--primaryLight);color:var(--primary);padding:2px 8px;border-radius:20px;font-size:.75rem;font-weight:700;">🚗 ${x.multiVehicles.length} véhicules</span>`:x.voiture||'—';
 
 const cellMap={
-date:`<td>${x.date||'—'}</td>`,
+date:`<td>${dFr(x.date)}</td>`,
 heure:`<td>${x.heure||'—'}</td>`,
 nom:`<td><strong>${x.nom||'—'}</strong></td>`,
 voiture:`<td>${vehiculeCell}</td>`,
 type:`<td><span class="badge ${x.typeClient==='PRO'?'b-pro':'b-perso'}">${x.typeClient}</span></td>`,
 presta:`<td style="white-space:normal;max-width:180px;">${prestaLabel}${optsLabel}</td>`,
 source:`<td style="font-size:.76rem">${x.source||'—'}</td>`,
-prix:`<td style="font-family:'JetBrains Mono';font-weight:700">${fmt(x.prix)}</td>`,
+prix:`<td style="font-family:'JetBrains Mono',monospace;font-weight:700">${fmt(x.prix)}</td>`,
 paiement:`<td>${x.modePaiement||'—'}</td>`,
 regle:`<td><span class="badge ${x.reglement==='OUI'?'b-oui':x.reglement==='NON'?'b-non':'b-att'}">${x.reglement||'—'}</span></td>`,
 };
@@ -3957,26 +4004,22 @@ if(p.multiVehicles&&p.multiVehicles.length>1){
 p.multiVehicles.forEach(mv=>{
 const f=mv.formuleId?D.formules.find(x=>x.id===mv.formuleId):formule;
 const cv=mv.catVehiculeId?D.catVehicules.find(x=>x.id===mv.catVehiculeId):null;
-if(f){lignes.push({desc:f.nom+' — '+mv.nom,qty:1,pu:f.prixTTC,tva:0,ht:f.prixTTC,ttc:f.prixTTC});}
-if(cv){lignes.push({desc:'Supplément '+cv.nom+' — '+mv.nom,qty:1,pu:cv.prixTTC,tva:0,ht:cv.prixTTC,ttc:cv.prixTTC});}
+if(f){lignes.push(lineTTC(f.nom+' — '+mv.nom,1,f.prixTTC,f.tva));}
+if(cv){lignes.push(lineTTC('Supplément '+cv.nom+' — '+mv.nom,1,cv.prixTTC,cv.tva));}
 });
 }
 // Standard single vehicle
 else {
-if(formule){lignes.push({desc:formule.nom,qty:p.nbVoitures||1,pu:formule.prixTTC,tva:0,ht:formule.prixTTC*(p.nbVoitures||1),ttc:formule.prixTTC*(p.nbVoitures||1)});}
-if(p.optionIds&&p.optionIds.length){p.optionIds.forEach(oid=>{const o=D.options.find(x=>x.id===oid);if(o)lignes.push({desc:o.nom,qty:p.nbVoitures||1,pu:o.prixTTC,tva:0,ht:o.prixTTC*(p.nbVoitures||1),ttc:o.prixTTC*(p.nbVoitures||1)});});}
-if(p.catVehiculeId){const cv=D.catVehicules.find(x=>x.id===p.catVehiculeId);if(cv)lignes.push({desc:'Supplément '+cv.nom,qty:p.nbVoitures||1,pu:cv.prixTTC,tva:0,ht:cv.prixTTC*(p.nbVoitures||1),ttc:cv.prixTTC*(p.nbVoitures||1)});}
+if(formule){lignes.push(lineTTC(formule.nom,p.nbVoitures||1,formule.prixTTC,formule.tva));}
+if(p.optionIds&&p.optionIds.length){p.optionIds.forEach(oid=>{const o=D.options.find(x=>x.id===oid);if(o)lignes.push(lineTTC(o.nom,p.nbVoitures||1,o.prixTTC,o.tva));});}
+if(p.catVehiculeId){const cv=D.catVehicules.find(x=>x.id===p.catVehiculeId);if(cv)lignes.push(lineTTC('Supplément '+cv.nom,p.nbVoitures||1,cv.prixTTC,cv.tva));}
 }
-if(!lignes.length){lignes.push({desc:(p.typePresta||'Nettoyage véhicule')+(p.voiture&&p.voiture!=='Autre'?' — '+p.voiture:''),qty:1,pu:p.prix,tva:0,ht:p.prix,ttc:p.prix});}
-const faNum='FA-'+new Date().toISOString().slice(0,10).replace(/-/g,'-')+'-'+String(nid(D.factures)).padStart(6,'0');
-const montantHT=lignes.reduce((s,l)=>s+l.ht,0);
-const montantTTC=lignes.reduce((s,l)=>s+l.ttc,0);
-// Apply remise - store both total and remise separately
-const remise=p.remise||0;
+if(!lignes.length){lignes.push(lineTTC((p.typePresta||'Nettoyage véhicule')+(p.voiture&&p.voiture!=='Autre'?' — '+p.voiture:''),1,p.prix,(D.formules.find(x=>x.nom===p.typePresta)||{}).tva));}
+const faNum='FA-'+localISO().replace(/-/g,'-')+'-'+String(nid(D.factures)).padStart(6,'0');
 const remiseType=p.remiseType||'euro';
-const remiseMontant=remiseType==='percent'?Math.round(montantTTC*remise/100*100)/100:remise;
-const montantTTCFinal=Math.max(0,montantTTC-remiseMontant);
-D.factures.push({id:nid(D.factures),numero:faNum,date:p.date||new Date().toISOString().split('T')[0],reglement:p.reglement==='OUI'?'payee':30,clientId:p.clientId,clientNom:cl?cl.nom:(p.nom||''),clientEntreprise:cl?cl.entreprise||'':'',objet:(p.typePresta||'Nettoyage véhicule')+(p.voiture&&p.voiture!=='Autre'?' — '+p.voiture:''),lignes,remise:remiseMontant,remiseType,montantHT,montantTTC,montantTTCFinal,statut:p.reglement==='OUI'?'payee':'envoyee',prestationId:p.id});
+const tot=docTotals(lignes,p.remise||0,remiseType);
+const remiseMontant=tot.remise,montantHT=tot.montantHT,montantTTC=tot.brut,montantTTCFinal=tot.montantTTC;
+D.factures.push({id:nid(D.factures),numero:faNum,date:p.date||localISO(),reglement:p.reglement==='OUI'?'payee':30,clientId:p.clientId,clientNom:cl?cl.nom:(p.nom||''),clientEntreprise:cl?cl.entreprise||'':'',objet:(p.typePresta||'Nettoyage véhicule')+(p.voiture&&p.voiture!=='Autre'?' — '+p.voiture:''),lignes,remise:remiseMontant,remiseType,montantHT,montantTTC,montantTTCFinal,statut:p.reglement==='OUI'?'payee':'envoyee',prestationId:p.id});
 sv();toast('Facture '+faNum+' créée ✓');
 }
 function populateFormuleSelect(){
@@ -3997,7 +4040,7 @@ if(!D.options.length){wrap.innerHTML='<span style="font-size:.78rem;color:var(--
 wrap.innerHTML=D.options.map(o=>{
 const checked=(selectedIds||[]).includes(o.id)?'checked':'';
 return `<label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;background:var(--bg4);border:1px solid var(--border);border-radius:6px;font-size:.8rem;cursor:pointer;transition:all .15s;">
-<input type="checkbox" value="${o.id}" ${checked} onchange="recalcPrix()" style="accent-color:var(--primary);"> ${o.nom} <span style="color:var(--primary);font-family:'JetBrains Mono';font-size:.75rem;">+${fmt(o.prixTTC)}</span></label>`;
+<input type="checkbox" value="${o.id}" ${checked} onchange="recalcPrix()" style="accent-color:var(--primary);"> ${o.nom} <span style="color:var(--primary);font-family:'JetBrains Mono',monospace;font-size:.75rem;">+${fmt(o.prixTTC)}</span></label>`;
 }).join('');
 }
 function getSelectedOptionIds(){
@@ -4043,8 +4086,8 @@ if(p.multiVehicles&&p.multiVehicles.length>1){setMultiVehicleData(p.multiVehicle
 }else{
 document.getElementById('fp-autre').checked=false;toggleAutre();
 document.getElementById('fp-creer-devis').checked=false;
-document.getElementById('fp-date').value=new Date().toISOString().split('T')[0];document.getElementById('fp-heure').value='09:00';document.getElementById('fp-voit').value='';document.getElementById('fp-client').value='';document.getElementById('fp-type').value='PERSO';document.getElementById('fp-formule').value='';document.getElementById('fp-catv').value='';document.getElementById('fp-src').value='Bouche à oreille';document.getElementById('fp-nb').value=1;document.getElementById('fp-prix').value='';document.getElementById('fp-remise').value='0';document.getElementById('fp-remise-type').value='euro';document.getElementById('fp-paie').value='ESP';document.getElementById('fp-reg').value='OUI';document.getElementById('fp-adr').value='';document.getElementById('fp-notes').value='';onNbVoituresChange();calcPrixFinal();
-document.getElementById('fpa-date').value=new Date().toISOString().split('T')[0];document.getElementById('fpa-heure').value='09:00';document.getElementById('fpa-desc').value='';document.getElementById('fpa-prix').value='';
+document.getElementById('fp-date').value=localISO();document.getElementById('fp-heure').value='09:00';document.getElementById('fp-voit').value='';document.getElementById('fp-client').value='';document.getElementById('fp-type').value='PERSO';document.getElementById('fp-formule').value='';document.getElementById('fp-catv').value='';document.getElementById('fp-src').value='Bouche à oreille';document.getElementById('fp-nb').value=1;document.getElementById('fp-prix').value='';document.getElementById('fp-remise').value='0';document.getElementById('fp-remise-type').value='euro';document.getElementById('fp-paie').value='ESP';document.getElementById('fp-reg').value='OUI';document.getElementById('fp-adr').value='';document.getElementById('fp-notes').value='';onNbVoituresChange();calcPrixFinal();
+document.getElementById('fpa-date').value=localISO();document.getElementById('fpa-heure').value='09:00';document.getElementById('fpa-desc').value='';document.getElementById('fpa-prix').value='';
 populateOptionsCheckboxes([]);
 showPhotoPreview('fp-preview-avant','');showPhotoPreview('fp-preview-apres','');
 document.getElementById('fp-photo-avant').value='';document.getElementById('fp-photo-apres').value='';
@@ -4077,7 +4120,7 @@ if(!editPr&&!isAutre&&document.getElementById('fp-creer-devis').checked&&!checkL
 else if(!editPr&&!isAutre&&document.getElementById('fp-creer-devis').checked){
 const cl=obj.clientId?D.clients.find(x=>x.id===obj.clientId):null;
 const dvNum='DV-'+String(nid(D.devis)).padStart(4,'0');
-D.devis.push({id:nid(D.devis),numero:dvNum,date:obj.date,clientId:obj.clientId,clientNom:cl?cl.nom:'',description:obj.typePresta+(obj.voiture?' — '+obj.voiture:''),montantHT:Math.round(obj.prix/1.2*100)/100,montantTTC:obj.prix,statut:'en_attente',prestationId:obj.id});
+D.devis.push({id:nid(D.devis),numero:dvNum,date:obj.date,clientId:obj.clientId,clientNom:cl?cl.nom:'',description:obj.typePresta+(obj.voiture?' — '+obj.voiture:''),montantHT:lineTTC('',1,obj.prix,(D.formules.find(x=>x.id===obj.formuleId)||{}).tva).ht,montantTTC:obj.prix,statut:'en_attente',prestationId:obj.id});
 }
 // Auto-link: if prestation marked as paid, create or update operation
 if(obj.reglement==='OUI'){
@@ -4094,10 +4137,10 @@ D.operations[existingOpIdx].description=desc;
 D.operations[existingOpIdx].compte=isEsp?'espece':'bancaire';
 if(frais>0)D.operations[existingOpIdx].frais=frais;
 }else{
-const opEntry={id:nid(D.operations),date:obj.date||new Date().toISOString().split('T')[0],description:desc,type:'entree',montant:obj.prix,categorie:'CA Client',source:'Prestation payée',prestationId:obj.id,compte:isEsp?'espece':'bancaire'};
+const opEntry={id:nid(D.operations),date:obj.date||localISO(),description:desc,type:'entree',montant:obj.prix,categorie:'CA Client',source:'Prestation payée',prestationId:obj.id,compte:isEsp?'espece':'bancaire'};
 if(frais>0)opEntry.frais=frais;
 D.operations.push(opEntry);
-if(frais>0)D.operations.push({id:nid(D.operations),date:obj.date||new Date().toISOString().split('T')[0],description:'Frais bancaires ('+desc+')',type:'sortie',montant:frais,categorie:'Frais bancaires',compte:'bancaire',source:'Auto'});
+if(frais>0)D.operations.push({id:nid(D.operations),date:obj.date||localISO(),description:'Frais bancaires ('+desc+')',type:'sortie',montant:frais,categorie:'Frais bancaires',compte:'bancaire',source:'Auto'});
 }
 }
 sv();cm('m-presta');renderPrestas();renderAccueil();toast(editPr?t('toast.presta_edit'):t('toast.presta_add'));
@@ -4114,7 +4157,7 @@ const label=new Date(agCurYear,agCurMonth).toLocaleDateString('fr-FR',{month:'lo
 document.getElementById('ag-month-label').textContent=label.charAt(0).toUpperCase()+label.slice(1);
 const first=new Date(agCurYear,agCurMonth,1);const last=new Date(agCurYear,agCurMonth+1,0);
 let startDay=(first.getDay()+6)%7;// Mon=0
-const today=new Date();const todayStr=today.toISOString().split('T')[0];
+const today=new Date();const todayStr=localISO(today);
 const grid=document.getElementById('ag-grid');
 let html=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(d=>`<div class="ag-head">${d}</div>`).join('');
 // Previous month fill
@@ -4148,7 +4191,7 @@ const monthP=D.prestations.filter(r=>r.date&&r.date.startsWith(`${agCurYear}-${S
 const tb=document.getElementById('ag-tb');
 tb.innerHTML=monthP.map(r=>{
 const cl=r.clientId?D.clients.find(c=>c.id===r.clientId):null;
-return `<tr><td>${r.date}</td><td>${r.heure||'—'}</td><td><strong>${cl?cl.nom:(r.nom||'—')}</strong></td><td>${r.voiture||'—'}</td><td>${r.typePresta||'—'}</td><td style="font-size:.78rem">${r.adresse||'—'}</td><td style="font-family:'JetBrains Mono';font-weight:700">${fmt(r.prix)}</td><td><span class="badge ${r.reglement==='OUI'?'b-oui':r.reglement==='NON'?'b-non':'b-att'}">${r.reglement||'—'}</span></td><td class="row-act"><button onclick="openPrestaModal(${r.id})"><i data-lucide="pencil" style="width:13px;height:13px;pointer-events:none;"></i></button><button onclick="confirmDel('presta',${r.id})"><i data-lucide="trash-2" style="width:13px;height:13px;pointer-events:none;"></i></button></td></tr>`;
+return `<tr><td>${dFr(r.date)}</td><td>${r.heure||'—'}</td><td><strong>${cl?cl.nom:(r.nom||'—')}</strong></td><td>${r.voiture||'—'}</td><td>${r.typePresta||'—'}</td><td style="font-size:.78rem">${r.adresse||'—'}</td><td style="font-family:'JetBrains Mono',monospace;font-weight:700">${fmt(r.prix)}</td><td><span class="badge ${r.reglement==='OUI'?'b-oui':r.reglement==='NON'?'b-non':'b-att'}">${r.reglement||'—'}</span></td><td class="row-act"><button onclick="openPrestaModal(${r.id})"><i data-lucide="pencil" style="width:13px;height:13px;pointer-events:none;"></i></button><button onclick="confirmDel('presta',${r.id})"><i data-lucide="trash-2" style="width:13px;height:13px;pointer-events:none;"></i></button></td></tr>`;
 }).join('')||'<tr><td colspan="9"><div class="empty">Aucune prestation ce mois</div></td></tr>';
 }
 function agDayClick(ds){openPrestaModal();setTimeout(()=>{document.getElementById('fp-date').value=ds;},50);}
@@ -4166,28 +4209,28 @@ const now=new Date(new Date().toDateString());
 let items=D.prestations.filter(x=>x.date);
 if(s)items=items.filter(x=>{const cl=x.clientId?D.clients.find(c=>c.id===x.clientId):null;return((cl?cl.nom:'')+' '+(x.nom||'')+' '+x.voiture+' '+(x.adresse||'')+' '+(x.typePresta||'')).toLowerCase().includes(s);});
 if(fm)items=items.filter(x=>x.date.startsWith(fm));
-if(fp==='upcoming')items=items.filter(x=>new Date(x.date)>=now);
-else if(fp==='past')items=items.filter(x=>new Date(x.date)<now);
+if(fp==='upcoming')items=items.filter(x=>x.date>=localISO(now));
+else if(fp==='past')items=items.filter(x=>x.date<localISO(now));
 items.sort((a,b)=>{let va=a[rvSK]||'',vb=b[rvSK]||'';if(typeof va==='number')return (va-vb)*rvSD;return va<vb?-rvSD:va>vb?rvSD:0;});
-const filteredUpcoming=items.filter(x=>new Date(x.date)>=now).length;
-const filteredThisMonth=items.filter(x=>x.date.startsWith(new Date().toISOString().slice(0,7))).length;
+const filteredUpcoming=items.filter(x=>x.date>=localISO(now)).length;
+const filteredThisMonth=items.filter(x=>x.date.startsWith(localISO().slice(0,7))).length;
 const filteredCA=items.reduce((s,x)=>s+x.prix,0);
 document.getElementById('rv-stats').innerHTML=`
 <div class="stat gold"><div class="sl">Prestations (filtrées)</div><div class="sv">${items.length}</div><div class="ss">${fmt(filteredCA)}</div></div>
 <div class="stat green"><div class="sl">À venir</div><div class="sv">${filteredUpcoming}</div></div>
 <div class="stat blue"><div class="sl">Ce mois</div><div class="sv">${filteredThisMonth}</div></div>`;
 // month filter
-const mset=new Set();D.prestations.filter(x=>x.date).forEach(x=>{const d=new Date(x.date);mset.add(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));});
+const mset=new Set();D.prestations.filter(x=>x.date).forEach(x=>{mset.add(String(x.date).slice(0,7));});
 const ms=document.getElementById('rv-fm');const cv=ms.value;ms.innerHTML='<option value="">Tous les mois</option>';
 Array.from(mset).sort().reverse().forEach(m=>{const[y,mo]=m.split('-');ms.add(new Option(new Date(y,mo-1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}),m));});ms.value=cv;
 const tb=document.getElementById('rv-tb');
 if(!items.length){tb.innerHTML='<tr><td colspan="9"><div class="empty"><div class="eico"><i data-lucide="calendar" style="width:22px;height:22px;pointer-events:none;"></i></div>Aucun rendez-vous</div></td></tr>';return;}
 tb.innerHTML=items.map(x=>{
 const cl=x.clientId?D.clients.find(c=>c.id===x.clientId):null;
-const isPast=new Date(x.date)<now;
+const isPast=x.date<localISO(now);
 return `<tr style="${isPast?'opacity:.5':''}">
-<td>${x.date}</td><td>${x.heure||'—'}</td><td><strong>${cl?cl.nom:(x.nom||'—')}</strong></td><td>${x.voiture||'—'}</td><td>${x.typePresta||'—'}</td><td style="font-size:.78rem">${x.adresse||'—'}</td>
-<td style="font-family:'JetBrains Mono';font-weight:700">${fmt(x.prix)}</td>
+<td>${dFr(x.date)}</td><td>${x.heure||'—'}</td><td><strong>${cl?cl.nom:(x.nom||'—')}</strong></td><td>${x.voiture||'—'}</td><td>${x.typePresta||'—'}</td><td style="font-size:.78rem">${x.adresse||'—'}</td>
+<td style="font-family:'JetBrains Mono',monospace;font-weight:700">${fmt(x.prix)}</td>
 <td><span class="badge ${x.reglement==='OUI'?'b-oui':x.reglement==='NON'?'b-non':'b-att'}">${x.reglement||'—'}</span></td>
 <td class="row-act"><button onclick="openPrestaModal(${x.id})"><i data-lucide="pencil" style="width:13px;height:13px;pointer-events:none;"></i></button><button onclick="confirmDel('presta',${x.id})"><i data-lucide="trash-2" style="width:13px;height:13px;pointer-events:none;"></i></button></td></tr>`;
 }).join('');
@@ -4217,7 +4260,7 @@ document.getElementById('fm-stats').innerHTML=`
 const fl=document.getElementById('fm-list');
 if(!D.formules.length){fl.innerHTML='<div class="empty"><div class="eico"><i data-lucide="clipboard-list" style="width:13px;height:13px;pointer-events:none;"></i></div>Aucune formule</div>';} else {
 fl.innerHTML=D.formules.map(f=>`<div class="client-card" style="margin-bottom:10px;" ondblclick="openFormuleModal(${f.id})">
-<div class="cc-top"><div><div class="cc-name">${f.nom}</div><span class="badge b-pro" style="margin-left:6px;">TVA ${tvaLabel(f.tva)}</span></div><div class="row-act"><button onclick="openFormuleModal(${f.id})"><i data-lucide="pencil" style="width:13px;height:13px;pointer-events:none;"></i></button><button onclick="confirmDel('formule',${f.id})"><i data-lucide="trash-2" style="width:13px;height:13px;pointer-events:none;"></i></button></div></div>
+<div class="cc-top"><div><div class="cc-name">${f.nom}</div><span class="badge b-pro" style="margin-top:4px;">TVA ${tvaLabel(f.tva)}</span></div><div class="row-act"><button onclick="openFormuleModal(${f.id})"><i data-lucide="pencil" style="width:13px;height:13px;pointer-events:none;"></i></button><button onclick="confirmDel('formule',${f.id})"><i data-lucide="trash-2" style="width:13px;height:13px;pointer-events:none;"></i></button></div></div>
 ${f.description?`<div style="font-size:.78rem;color:var(--text2);margin-bottom:8px;">${f.description}</div>`:''}
 <div class="cc-stats"><div class="cc-stat"><div class="v">${fmt(f.prixHT)}</div><div class="l">Prix HT</div></div><div class="cc-stat"><div class="v" style="color:var(--primary)">${fmt(f.prixTTC)}</div><div class="l">Prix TTC</div></div></div>
 </div>`).join('');
@@ -4225,9 +4268,9 @@ ${f.description?`<div style="font-size:.78rem;color:var(--text2);margin-bottom:8
 
 // Options
 const ol=document.getElementById('opt-list');
-if(!D.options.length){ol.innerHTML='<div class="empty"><div class="eico"><i data-lucide="settings" style="width:13px;height:13px;pointer-events:none;"></i>️</div>Aucune option</div>';} else {
-ol.innerHTML=D.options.map(o=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
-<div><strong>${o.nom}</strong> <span style="color:var(--primary);font-family:'JetBrains Mono';font-size:.85rem;margin-left:8px;">+${fmt(o.prixTTC)}</span> <span style="color:var(--text3);font-size:.72rem;margin-left:4px;">HT: ${fmt(o.prixHT)} · TVA ${tvaLabel(o.tva)}</span></div>
+if(!D.options.length){ol.innerHTML='<div class="empty"><div class="eico"><i data-lucide="settings" style="width:13px;height:13px;pointer-events:none;"></i></div>Aucune option</div>';} else {
+ol.innerHTML=D.options.map(o=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
+<div style="min-width:0;flex:1;"><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;"><strong>${o.nom}</strong><span style="color:var(--primary);font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:600;">+${fmt(o.prixTTC)}</span></div><div style="color:var(--text3);font-size:.72rem;margin-top:3px;">HT ${fmt(o.prixHT)} · TVA ${tvaLabel(o.tva)}</div></div>
 <div class="row-act"><button onclick="openOptionModal(${o.id})"><i data-lucide="pencil" style="width:13px;height:13px;pointer-events:none;"></i></button><button onclick="confirmDel('option',${o.id})"><i data-lucide="trash-2" style="width:13px;height:13px;pointer-events:none;"></i></button></div>
 </div>`).join('');
 if(typeof lucide!=='undefined')lucide.createIcons();
@@ -4236,9 +4279,9 @@ if(typeof lucide!=='undefined')lucide.createIcons();
 // Catégories véhicule
 const cl=document.getElementById('catv-list');
 if(!D.catVehicules.length){cl.innerHTML='<div class="empty"><div class="eico"><i data-lucide="car" style="width:13px;height:13px;pointer-events:none;"></i></div>Aucune catégorie</div>';} else {
-cl.innerHTML=D.catVehicules.map(c=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
-<div><strong>${c.nom}</strong> <span style="color:var(--primary);font-family:'JetBrains Mono';font-size:.85rem;margin-left:8px;">+${fmt(c.prixTTC)}</span> <span style="color:var(--text3);font-size:.72rem;margin-left:4px;">HT: ${fmt(c.prixHT)} · TVA ${tvaLabel(c.tva)}</span>
-${c.description?`<br><span style="font-size:.72rem;color:var(--text3)">${c.description}</span>`:''}</div>
+cl.innerHTML=D.catVehicules.map(c=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
+<div style="min-width:0;flex:1;"><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;"><strong>${c.nom}</strong><span style="color:var(--primary);font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:600;">+${fmt(c.prixTTC)}</span></div><div style="color:var(--text3);font-size:.72rem;margin-top:3px;">HT ${fmt(c.prixHT)} · TVA ${tvaLabel(c.tva)}</div>
+${c.description?`<div style="font-size:.72rem;color:var(--text3);margin-top:2px;">${c.description}</div>`:''}</div>
 <div class="row-act"><button onclick="openCatVModal(${c.id})"><i data-lucide="pencil" style="width:13px;height:13px;pointer-events:none;"></i></button><button onclick="confirmDel('catv',${c.id})"><i data-lucide="trash-2" style="width:13px;height:13px;pointer-events:none;"></i></button></div>
 </div>`).join('');
 }
@@ -4315,7 +4358,7 @@ if(p!=='custom'){document.getElementById('an-from').value='';document.getElement
 renderAnalytics();
 }
 function renderAnalytics(){
-const now=new Date();const todayStr=now.toISOString().split('T')[0];
+const now=new Date();const todayStr=localISO(now);
 const curMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
 const curYear=String(now.getFullYear());
 let items=[...D.prestations].filter(x=>x.date);
@@ -4346,13 +4389,13 @@ items.forEach(x=>{
 let key;const d=new Date(x.date);
 if(anPeriod==='day')key=x.date;
 else if(anPeriod==='month')key=x.date;
-else key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+else key=String(x.date).slice(0,7);
 groups[key]=(groups[key]||0)+x.prix;
 });
 const sortedKeys=Object.keys(groups).sort();
 const values=sortedKeys.map(k=>groups[k]);
 const fmtLabel=k=>{
-if(k.length===10){const d=new Date(k);return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});}
+if(k.length===10){const d=new Date(k+'T12:00:00');return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});}
 if(k.length===7){const[y,m]=k.split('-');return new Date(y,m-1).toLocaleDateString('fr-FR',{month:'short',year:'2-digit'});}
 return k;};
 const fLabels=sortedKeys.map(fmtLabel);
@@ -4410,7 +4453,7 @@ if(fperiod){
 const now=new Date();const y=now.getFullYear();const m=now.getMonth();
 if(fperiod==='mois'){const mm=String(m+1).padStart(2,'0');const pre=y+'-'+mm;items=items.filter(x=>(x.date||'').startsWith(pre));}
 else if(fperiod==='dernier'){const pm=m===0?11:m-1;const py=m===0?y-1:y;const pre=py+'-'+String(pm+1).padStart(2,'0');items=items.filter(x=>(x.date||'').startsWith(pre));}
-else if(fperiod==='trimestre'){const qStart=new Date(y,Math.floor(m/3)*3,1).toISOString().split('T')[0];items=items.filter(x=>(x.date||'')>=qStart);}
+else if(fperiod==='trimestre'){const qStart=localISO(new Date(y,Math.floor(m/3)*3,1));items=items.filter(x=>(x.date||'')>=qStart);}
 }
 items.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
 
@@ -4439,6 +4482,7 @@ const sel=document.getElementById('co-fcat');
 if(sel){const cv=sel.value;if(sel.options.length<=1){Array.from(cs).sort().forEach(c=>sel.add(new Option(c,c)));}}
 const tb=document.getElementById('co-tb');
 if(!tb)return;
+if(!items.length){tb.innerHTML=`<tr><td colspan="7"><div class="empty"><div class="eico"><i data-lucide="landmark" style="width:13px;height:13px;pointer-events:none;"></i></div>Aucune opération pour le moment. Ajoutez-en une ou importez votre relevé.</div></td></tr>`;if(typeof lucide!=='undefined')lucide.createIcons();return;}
 tb.innerHTML=items.reverse().map(x=>{
 const isIn=(x.type||'entree')==='entree';
 const m=Math.abs(x.montant||(x.entree||x.sortie||0));
@@ -4447,11 +4491,11 @@ const soldeDisplay=cpt==='espece'?x._se:x._sb;
 const fraisInfo=x.frais?` <span style="font-size:.7rem;color:var(--text3)">(frais: ${fmt(x.frais)} → net: ${fmt(m-x.frais)})</span>`:'';
 return `<tr>
 <td style="font-size:.78rem;color:var(--text3)">${x.date||'—'}</td>
-<td style="color:${isIn?'var(--green)':'var(--red)'};font-family:'JetBrains Mono';font-weight:600">${isIn?'+':'-'}${fmt(m)}${fraisInfo}</td>
+<td style="color:${isIn?'var(--green)':'var(--red)'};font-family:'JetBrains Mono',monospace;font-weight:600">${isIn?'+':'-'}${fmt(m)}${fraisInfo}</td>
 <td>${x.description||x.commentaire||'—'}</td>
 <td><span class="badge" style="background:${isIn?'var(--greenBg)':'var(--redBg)'};color:${isIn?'var(--green)':'var(--red)'}">${x.categorie||'—'}</span></td>
 <td style="font-size:.75rem">${cpt==='espece'?'<i data-lucide="banknote" style="width:13px;height:13px;pointer-events:none;"></i> Espèces':'<i data-lucide="wallet" style="width:13px;height:13px;pointer-events:none;"></i> Banque'}</td>
-<td style="font-family:'JetBrains Mono';font-size:.78rem">${fmt(soldeDisplay||0)}</td>
+<td style="font-family:'JetBrains Mono',monospace;font-size:.78rem">${fmt(soldeDisplay||0)}</td>
 <td class="row-act"><button onclick="openOpModal(${x.id})"><i data-lucide="pencil" style="width:13px;height:13px;pointer-events:none;"></i></button><button onclick="confirmDel('op',${x.id})"><i data-lucide="trash-2" style="width:13px;height:13px;pointer-events:none;"></i></button></td></tr>`;
 }).join('');
 }
@@ -4466,7 +4510,7 @@ document.getElementById('fo-cat').value=o.categorie||'';
 document.getElementById('fo-compte').value=o.compte||'bancaire';
 document.getElementById('fo-frais').value=o.frais||0;
 }else{
-document.getElementById('fo-date').value=new Date().toISOString().split('T')[0];
+document.getElementById('fo-date').value=localISO();
 document.getElementById('fo-type').value='sortie';
 document.getElementById('fo-montant').value='';
 document.getElementById('fo-com').value='';
@@ -4531,16 +4575,16 @@ makeChart('c-pv',{type:'bar',data:{labels:items.map(x=>x.mois),datasets:[{label:
 const tb=document.getElementById('pv-tb');
 tb.innerHTML=items.map(x=>`<tr>
 <td><strong>${x.mois}</strong></td>
-<td style="font-family:'JetBrains Mono'">${fmt(x.caBrut)}</td>
-<td style="font-family:'JetBrains Mono';color:var(--red2)">${fmt(x.urssaf)}</td>
-<td style="font-family:'JetBrains Mono';font-weight:700">${fmt(x.caNet)}</td>
-<td style="font-family:'JetBrains Mono';color:var(--orange)">${fmt(x.depenses)}</td>
-<td style="font-family:'JetBrains Mono';color:var(--green)">${fmt(x.reste)}</td>
-<td style="font-family:'JetBrains Mono'">${fmt(x.soldeCompte)}</td>
-<td style="font-family:'JetBrains Mono';color:var(--blue)">${fmt(x.epargne)}</td>
+<td style="font-family:'JetBrains Mono',monospace">${fmt(x.caBrut)}</td>
+<td style="font-family:'JetBrains Mono',monospace;color:var(--red2)">${fmt(x.urssaf)}</td>
+<td style="font-family:'JetBrains Mono',monospace;font-weight:700">${fmt(x.caNet)}</td>
+<td style="font-family:'JetBrains Mono',monospace;color:var(--orange)">${fmt(x.depenses)}</td>
+<td style="font-family:'JetBrains Mono',monospace;color:var(--green)">${fmt(x.reste)}</td>
+<td style="font-family:'JetBrains Mono',monospace">${fmt(x.soldeCompte)}</td>
+<td style="font-family:'JetBrains Mono',monospace;color:var(--blue)">${fmt(x.epargne)}</td>
 <td class="row-act"><button onclick="openPrevModal(${x.id})"><i data-lucide="pencil" style="width:13px;height:13px;pointer-events:none;"></i></button><button onclick="confirmDel('prev',${x.id})"><i data-lucide="trash-2" style="width:13px;height:13px;pointer-events:none;"></i></button></td>
 </tr>`).join('');
-tb.innerHTML+=`<tr style="background:var(--bg3);font-weight:700"><td>TOTAL</td><td style="font-family:'JetBrains Mono'">${fmt(tB)}</td><td style="font-family:'JetBrains Mono';color:var(--red2)">${fmt(tU)}</td><td style="font-family:'JetBrains Mono'">${fmt(tN)}</td><td style="font-family:'JetBrains Mono';color:var(--orange)">${fmt(items.reduce((s,x)=>s+x.depenses,0))}</td><td>—</td><td>—</td><td style="font-family:'JetBrains Mono';color:var(--blue)">${fmt(tE)}</td><td></td></tr>`;
+tb.innerHTML+=`<tr style="background:var(--bg3);font-weight:700"><td>TOTAL</td><td style="font-family:'JetBrains Mono',monospace">${fmt(tB)}</td><td style="font-family:'JetBrains Mono',monospace;color:var(--red2)">${fmt(tU)}</td><td style="font-family:'JetBrains Mono',monospace">${fmt(tN)}</td><td style="font-family:'JetBrains Mono',monospace;color:var(--orange)">${fmt(items.reduce((s,x)=>s+x.depenses,0))}</td><td>—</td><td>—</td><td style="font-family:'JetBrains Mono',monospace;color:var(--blue)">${fmt(tE)}</td><td></td></tr>`;
 }
 function openPrevModal(id){
 editPv=id||null;document.getElementById('mpv-title').innerHTML=id?'Modifier <span>mois</span>':'Ajouter un <span>mois</span>';
@@ -4581,14 +4625,14 @@ cm('m-confirm');toast(t('toast.deleted'));
 function exportAll(){
 const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-a.download='washdesk_backup_'+new Date().toISOString().split('T')[0]+'.json';a.click();
+a.download='washdesk_backup_'+localISO()+'.json';a.click();
 toast('Export téléchargé ✓');
 }
 function importAll(e){
 const f=e.target.files[0];if(!f)return;
 const r=new FileReader();r.onload=ev=>{
 try{const d=JSON.parse(ev.target.result);
-if(d.clients!==undefined&&d.prestations!==undefined){D=d;sv();go('dashboard');toast('Import réussi ✓');}
+if(d&&Array.isArray(d.clients)&&Array.isArray(d.prestations)){Object.keys(D).forEach(k=>{if(Array.isArray(D[k])&&Array.isArray(d[k]))D[k]=d[k];});D.prestations.forEach(x=>{if(x){x.prix=+x.prix||0;x.nbVoitures=parseInt(x.nbVoitures)||1;}});D.operations.forEach(x=>{if(x)x.montant=+x.montant||0;});sv();go('accueil');toast('Import réussi ✓');}
 else toast('Format invalide',true);
 }catch(err){toast('Erreur import',true);}};
 r.readAsText(f);e.target.value='';
@@ -4602,6 +4646,7 @@ let editDv=null;
 function getCompany(){return APP.company;}
 function saveCompany(c){APP.company={...APP.company,...c};saveAppToFirestore();if(auth.currentUser)saveResConfigData(getResConfig());}
 const COMPANY_DEFAULT=getCompany();
+function COMPANY_EXEMPT(){return !!(APP.company&&APP.company.tvaExempt);}
 const COMPANY={get nom(){return getCompany().nomEntreprise||getCompany().nom;},get email(){return getCompany().email;},get tel(){return getCompany().tel;},get adresse(){return getCompany().adresse.split(',')[0]+',';},get ville(){const a=getCompany().adresse;const parts=a.split(',');return parts[1]?.trim()||'69100 Villeurbanne';},pays:'FRANCE',get siren(){return 'SIREN '+getCompany().siren+' - RCS LYON';},get tva_intra(){return 'TVA intracommunautaire : '+getCompany().tva;},get iban(){return getCompany().iban;},get bic(){return getCompany().bic;},mention_tva:'TVA non applicable, art. 293 B du CGI'};
 
 function addDevisLigne(){
@@ -4609,7 +4654,7 @@ const wrap=document.getElementById('fdv-lignes');
 const idx=wrap.children.length;
 const div=document.createElement('div');
 div.style.cssText='display:grid;grid-template-columns:1fr 60px 70px 60px 80px 30px;gap:6px;align-items:center;margin-bottom:6px;';
-div.innerHTML=`<input class="sinput" placeholder="Désignation" data-f="desc"><input class="sinput" placeholder="Qté" type="number" value="1" min="1" data-f="qty" oninput="calcDevisTotal()"><input class="sinput" placeholder="Prix unit." type="number" step="0.01" data-f="pu" oninput="calcDevisTotal()"><select class="sselect" style="padding:4px 6px;font-size:.75rem;" data-f="tva" onchange="calcDevisTotal()"><option value="0">0%</option><option value="5.5">5,5%</option><option value="10">10%</option><option value="20">20%</option></select><span style="font-family:'JetBrains Mono';font-size:.8rem;color:var(--primary);text-align:right;" data-f="total">0,00€</span><button class="btn btn-sm btn-red" onclick="this.parentElement.remove();calcDevisTotal();">✕</button>`;
+div.innerHTML=`<input class="sinput" placeholder="Désignation" data-f="desc"><input class="sinput" placeholder="Qté" type="number" value="1" min="1" data-f="qty" oninput="calcDevisTotal()"><input class="sinput" placeholder="Prix unit." type="number" step="0.01" data-f="pu" oninput="calcDevisTotal()"><select class="sselect" style="padding:4px 6px;font-size:.75rem;" data-f="tva" onchange="calcDevisTotal()"><option value="0">0%</option><option value="5.5">5,5%</option><option value="10">10%</option><option value="20">20%</option></select><span style="font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--primary);text-align:right;" data-f="total">0,00€</span><button class="btn btn-sm btn-red" onclick="this.parentElement.remove();calcDevisTotal();">✕</button>`;
 wrap.appendChild(div);
 }
 function getDocLignes(containerId){
@@ -4670,10 +4715,10 @@ document.getElementById('dv-stats').innerHTML=`
 const tb=document.getElementById('dv-tb');
 if(!items.length){tb.innerHTML='<tr><td colspan="7"><div class="empty"><div class="eico"><i data-lucide="file-text" style="width:13px;height:13px;pointer-events:none;"></i></div>Aucun devis</div></td></tr>';return;}
 tb.innerHTML=items.map(x=>`<tr>
-<td style="font-family:'JetBrains Mono';font-weight:600;color:var(--primary)">${x.numero||'—'}</td>
-<td>${x.date||'—'}</td><td><strong>${x.clientNom||'—'}</strong></td>
+<td style="font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--primary)">${x.numero||'—'}</td>
+<td>${dFr(x.date)}</td><td><strong>${x.clientNom||'—'}</strong></td>
 <td style="max-width:200px;white-space:normal;font-size:.78rem;">${x.objet||x.description||'—'}</td>
-<td style="font-family:'JetBrains Mono';font-weight:700">${fmt(x.montantTTC)}</td>
+<td style="font-family:'JetBrains Mono',monospace;font-weight:700">${fmt(x.montantTTC)}</td>
 <td><select class="sselect" style="padding:4px 8px;font-size:.75rem;" onchange="updateDevisStatut(${x.id},this.value)">
 <option value="en_attente" ${x.statut==='en_attente'?'selected':''}>En attente</option>
 <option value="valide" ${x.statut==='valide'?'selected':''}>Validé</option>
@@ -4733,7 +4778,7 @@ const checked=document.getElementById('fdv-multiday').checked;
 document.getElementById('fdv-multiday-wrap').style.display=checked?'block':'none';
 if(checked&&!document.getElementById('fdv-date-fin').value){
 const d=document.getElementById('fdv-date-interv').value;
-if(d){const nd=new Date(d);nd.setDate(nd.getDate()+1);document.getElementById('fdv-date-fin').value=nd.toISOString().split('T')[0];}
+if(d){const nd=new Date(d);nd.setDate(nd.getDate()+1);document.getElementById('fdv-date-fin').value=localISO(nd);}
 }
 }
 function toggleDevisMultiDayAutre(){
@@ -4809,7 +4854,7 @@ document.getElementById('fdv-adr').value=d.adresse||'';
 document.getElementById('fdv-notes').value=d.notes||'';
 }else{
 document.getElementById('fdv-autre').checked=false;toggleDevisAutre();
-document.getElementById('fdv-date-interv').value=new Date().toISOString().split('T')[0];
+document.getElementById('fdv-date-interv').value=localISO();
 document.getElementById('fdv-heure').value='09:00';
 document.getElementById('fdv-multiday').checked=false;toggleDevisMultiDay();
 document.getElementById('fdv-client').value='';document.getElementById('fdv-type').value='PERSO';
@@ -4844,17 +4889,16 @@ nbVoitures=parseInt(document.getElementById('fdv-nb').value)||1;
 source=document.getElementById('fdv-src').value;
 const formule=formuleId?D.formules.find(x=>x.id===formuleId):null;
 const catV=catVehiculeId?D.catVehicules.find(x=>x.id===catVehiculeId):null;
-if(formule)lignes.push({desc:formule.nom,qty:nbVoitures,pu:formule.prixTTC,tva:0,ht:formule.prixTTC*nbVoitures,ttc:formule.prixTTC*nbVoitures});
-optionIds.forEach(oid=>{const o=D.options.find(x=>x.id===oid);if(o)lignes.push({desc:o.nom,qty:nbVoitures,pu:o.prixTTC,tva:0,ht:o.prixTTC*nbVoitures,ttc:o.prixTTC*nbVoitures});});
-if(catV)lignes.push({desc:'Supplément '+catV.nom,qty:nbVoitures,pu:catV.prixTTC,tva:0,ht:catV.prixTTC*nbVoitures,ttc:catV.prixTTC*nbVoitures});
+if(formule)lignes.push(lineTTC(formule.nom,nbVoitures,formule.prixTTC,formule.tva));
+optionIds.forEach(oid=>{const o=D.options.find(x=>x.id===oid);if(o)lignes.push(lineTTC(o.nom,nbVoitures,o.prixTTC,o.tva));});
+if(catV)lignes.push(lineTTC('Supplément '+catV.nom,nbVoitures,catV.prixTTC,catV.tva));
 }else{lignes=getDocLignes('fdv-lignes');}
 const remiseVal=parseFloat(document.getElementById('fdv-remise-val').value)||0;
 const remiseType=document.getElementById('fdv-remise-type').value;
-const sousTotal=lignes.reduce((s,l)=>s+l.ht,0);
-const remiseMontant=remiseType==='percent'?sousTotal*remiseVal/100:remiseVal;
-const totalTTC=Math.max(0,sousTotal-remiseMontant);
+const _t=docTotals(lignes,remiseVal,remiseType);
+const remiseMontant=_t.remise,totalTTC=_t.montantTTC,totalHT=_t.montantHT;
 const objet=document.getElementById('fdv-objet').value.trim()||((lignes[0]?.desc||'Prestation')+(voiture?' — '+voiture:''));
-const obj={id:editDv||nid(D.devis),isAutre,numero:editDv?D.devis.find(x=>x.id===editDv)?.numero:'DV-'+new Date().toISOString().slice(0,10)+'-'+String(nid(D.devis)).padStart(4,'0'),date:new Date().toISOString().split('T')[0],dateInterv,heure,dateFin,heureFin,validite:parseInt(document.getElementById('fdv-validite').value)||30,clientId:cid,clientNom:cl?cl.nom:'',clientEntreprise:cl?cl.entreprise||'':'',typeClient,voiture,formuleId,catVehiculeId,optionIds,nbVoitures,source,lignes,remiseVal,remiseMontant,remiseType,montantHT:totalTTC,montantTTC:totalTTC,objet,adresse:document.getElementById('fdv-adr').value.trim(),notes:document.getElementById('fdv-notes').value.trim(),statut:document.getElementById('fdv-statut').value};
+const obj={id:editDv||nid(D.devis),isAutre,numero:editDv?D.devis.find(x=>x.id===editDv)?.numero:'DV-'+localISO()+'-'+String(nid(D.devis)).padStart(4,'0'),date:localISO(),dateInterv,heure,dateFin,heureFin,validite:parseInt(document.getElementById('fdv-validite').value)||30,clientId:cid,clientNom:cl?cl.nom:'',clientEntreprise:cl?cl.entreprise||'':'',typeClient,voiture,formuleId,catVehiculeId,optionIds,nbVoitures,source,lignes,remiseVal,remiseMontant,remise:remiseMontant,remiseType,montantHT:totalHT,montantTTC:totalTTC,objet,adresse:document.getElementById('fdv-adr').value.trim(),notes:document.getElementById('fdv-notes').value.trim(),statut:document.getElementById('fdv-statut').value};
 if(!objet){toast('Saisissez un objet ou une formule',true);return;}
 if(editDv){const i=D.devis.findIndex(x=>x.id===editDv);if(i>=0)D.devis[i]=obj;}else{D.devis.push(obj);}
 sv();cm('m-devis');renderDevis();toast(editDv?'Devis modifié ✓':'Devis créé ✓');
@@ -4862,8 +4906,8 @@ sv();cm('m-devis');renderDevis();toast(editDv?'Devis modifié ✓':'Devis créé
 function devisToFacture(dvId){
 if(!checkLimit('factures')){limitReached('factures');return;}
 const dv=D.devis.find(x=>x.id===dvId);if(!dv)return;
-const faNum='FA-'+new Date().toISOString().slice(0,10).replace(/-/g,'-')+'-'+String(nid(D.factures)).padStart(6,'0');
-D.factures.push({id:nid(D.factures),numero:faNum,date:new Date().toISOString().split('T')[0],reglement:30,clientId:dv.clientId,clientNom:dv.clientNom,objet:dv.objet,lignes:dv.lignes?[...dv.lignes]:[],remise:dv.remise||0,montantHT:dv.montantHT,montantTTC:dv.montantTTC,statut:'envoyee',devisId:dv.id});
+const faNum='FA-'+localISO().replace(/-/g,'-')+'-'+String(nid(D.factures)).padStart(6,'0');
+D.factures.push({id:nid(D.factures),numero:faNum,date:localISO(),reglement:30,clientId:dv.clientId,clientNom:dv.clientNom,objet:dv.objet,lignes:dv.lignes?[...dv.lignes]:[],remise:dv.remiseMontant||dv.remise||0,remiseType:'euro',remiseVal:dv.remiseMontant||dv.remise||0,montantHT:dv.montantHT,montantTTC:dv.montantTTC,statut:'envoyee',devisId:dv.id});
 sv();toast('Facture créée depuis le devis ✓');renderDevis();
 }
 
@@ -4875,7 +4919,7 @@ function addFactureLigne(){
 const wrap=document.getElementById('ffa-lignes');
 const div=document.createElement('div');
 div.style.cssText='display:grid;grid-template-columns:1fr 60px 70px 60px 80px 30px;gap:6px;align-items:center;margin-bottom:6px;';
-div.innerHTML=`<input class="sinput" placeholder="Désignation" data-f="desc"><input class="sinput" placeholder="Qté" type="number" value="1" min="1" data-f="qty" oninput="calcFactureTotal()"><input class="sinput" placeholder="Prix unit." type="number" step="0.01" data-f="pu" oninput="calcFactureTotal()"><select class="sselect" style="padding:4px 6px;font-size:.75rem;" data-f="tva" onchange="calcFactureTotal()"><option value="0">0%</option><option value="5.5">5,5%</option><option value="10">10%</option><option value="20">20%</option></select><span style="font-family:'JetBrains Mono';font-size:.8rem;color:var(--primary);text-align:right;" data-f="total">0,00€</span><button class="btn btn-sm btn-red" onclick="this.parentElement.remove();calcFactureTotal();">✕</button>`;
+div.innerHTML=`<input class="sinput" placeholder="Désignation" data-f="desc"><input class="sinput" placeholder="Qté" type="number" value="1" min="1" data-f="qty" oninput="calcFactureTotal()"><input class="sinput" placeholder="Prix unit." type="number" step="0.01" data-f="pu" oninput="calcFactureTotal()"><select class="sselect" style="padding:4px 6px;font-size:.75rem;" data-f="tva" onchange="calcFactureTotal()"><option value="0">0%</option><option value="5.5">5,5%</option><option value="10">10%</option><option value="20">20%</option></select><span style="font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--primary);text-align:right;" data-f="total">0,00€</span><button class="btn btn-sm btn-red" onclick="this.parentElement.remove();calcFactureTotal();">✕</button>`;
 wrap.appendChild(div);
 }
 
@@ -4895,10 +4939,10 @@ document.getElementById('fa-stats').innerHTML=`
 const tb=document.getElementById('fa-tb');
 if(!items.length){tb.innerHTML='<tr><td colspan="7"><div class="empty"><div class="eico"><i data-lucide="receipt" style="width:13px;height:13px;pointer-events:none;"></i></div>Aucune facture</div></td></tr>';return;}
 tb.innerHTML=items.map(x=>`<tr>
-<td style="font-family:'JetBrains Mono';font-weight:600;color:var(--primary)">${x.numero||'—'}</td>
-<td>${x.date||'—'}</td><td><strong>${x.clientNom||'—'}</strong></td>
+<td style="font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--primary)">${x.numero||'—'}</td>
+<td>${dFr(x.date)}</td><td><strong>${x.clientNom||'—'}</strong></td>
 <td style="max-width:200px;white-space:normal;font-size:.78rem;">${x.objet||x.description||'—'}</td>
-<td style="font-family:'JetBrains Mono';font-weight:700">${fmt(x.montantTTC)}</td>
+<td style="font-family:'JetBrains Mono',monospace;font-weight:700">${fmt(x.montantTTC)}</td>
 <td><select class="sselect" style="padding:4px 8px;font-size:.75rem;" onchange="updateFactureStatut(${x.id},this.value)">
 <option value="envoyee" ${x.statut==='envoyee'?'selected':''}>Envoyée</option>
 <option value="validee" ${x.statut==='validee'?'selected':''}>Validée</option>
@@ -5013,7 +5057,7 @@ document.getElementById('ffa-notes').value=f.notes||'';
 document.getElementById('ffa-statut').value=f.statut||'envoyee';
 calcFactureTotal();
 }else{
-document.getElementById('ffa-date').value=new Date().toISOString().split('T')[0];
+document.getElementById('ffa-date').value=localISO();
 document.getElementById('ffa-reglement').value=30;
 document.getElementById('ffa-client').value='';
 document.getElementById('ffa-voit').value='';
@@ -5053,23 +5097,22 @@ typeClient=document.getElementById('ffa-type').value;
 // Build lignes from formule/catégorie/options for PDF
 const f=formuleId?D.formules.find(x=>x.id===formuleId):null;
 const cat=catVehiculeId?D.catVehicules.find(x=>x.id===catVehiculeId):null;
-if(f)lignes.push({desc:f.nom+(nbVoitures>1?` (×${nbVoitures})`:''),qty:nbVoitures,pu:f.prixTTC,tva:0,ht:f.prixTTC*nbVoitures,ttc:f.prixTTC*nbVoitures});
-if(cat)lignes.push({desc:'Supplément catégorie : '+cat.nom,qty:nbVoitures,pu:cat.prixTTC,tva:0,ht:cat.prixTTC*nbVoitures,ttc:cat.prixTTC*nbVoitures});
-optionIds.forEach(oid=>{const o=D.options.find(x=>x.id===oid);if(o)lignes.push({desc:o.nom,qty:nbVoitures,pu:o.prixTTC,tva:0,ht:o.prixTTC*nbVoitures,ttc:o.prixTTC*nbVoitures});});
+if(f)lignes.push(lineTTC(f.nom,nbVoitures,f.prixTTC,f.tva));
+if(cat)lignes.push(lineTTC('Supplément catégorie : '+cat.nom,nbVoitures,cat.prixTTC,cat.tva));
+optionIds.forEach(oid=>{const o=D.options.find(x=>x.id===oid);if(o)lignes.push(lineTTC(o.nom,nbVoitures,o.prixTTC,o.tva));});
 }
 const objet=document.getElementById('ffa-objet').value.trim();
 if(!objet){toast('Saisissez un objet',true);return;}
 if(!cid){toast('Sélectionnez un client',true);return;}
 const obj={
 id:editFa||nid(D.factures),
-numero:editFa?D.factures.find(x=>x.id===editFa)?.numero:'FA-'+new Date().toISOString().slice(0,10).replace(/-/g,'-')+'-'+String(nid(D.factures)).padStart(3,'0'),
+numero:editFa?D.factures.find(x=>x.id===editFa)?.numero:'FA-'+localISO().replace(/-/g,'-')+'-'+String(nid(D.factures)).padStart(3,'0'),
 date:document.getElementById('ffa-date').value,
 reglement:parseInt(document.getElementById('ffa-reglement').value)||30,
 clientId:cid,clientNom:cl?cl.nom:'',
 objet,lignes,
 formuleId,catVehiculeId,optionIds,nbVoitures,voiture,typeClient,
-remise:remiseVal,remiseVal,remiseType,
-montantHT:totalTTC,montantTTC:totalTTC,
+...(()=>{const t=docTotals(lignes,remiseVal,remiseType);return{remise:t.remise,montantHT:t.montantHT,montantTTC:lignes.length?t.montantTTC:totalTTC};})(),remiseVal,remiseType,
 adresse:document.getElementById('ffa-adr').value.trim(),
 notes:document.getElementById('ffa-notes').value.trim(),
 statut:document.getElementById('ffa-statut').value
@@ -5080,7 +5123,7 @@ const oldStatut=D.factures[i].statut;
 D.factures[i]=obj;
 if(obj.statut==='payee'&&oldStatut!=='payee'){
 if(obj.prestationId){const pr=D.prestations.find(x=>x.id===obj.prestationId);if(pr)pr.reglement='OUI';}
-D.operations.push({id:nid(D.operations),date:new Date().toISOString().split('T')[0],description:'Facture '+obj.numero+' — '+obj.clientNom,type:'entree',montant:obj.montantTTC,categorie:'CA Client',source:'Facture payée',compte:'bancaire'});
+D.operations.push({id:nid(D.operations),date:localISO(),description:'Facture '+obj.numero+' — '+obj.clientNom,type:'entree',montant:obj.montantTTC,categorie:'CA Client',source:'Facture payée',compte:'bancaire'});
 }
 }}else{D.factures.push(obj);}
 sv();cm('m-facture');renderFactures();toast(editFa?'Facture modifiée ✓':'Facture créée ✓');
@@ -5161,7 +5204,7 @@ pdf.text(docLabel,W-M,16,{align:'right'});
 pdf.setFontSize(10);pdf.setFont('helvetica','normal');pdf.setTextColor(180,195,220);
 pdf.text('N° '+docNum,W-M,23,{align:'right'});
 pdf.setFontSize(8);
-pdf.text('Émis le '+doc.date,W-M,29,{align:'right'});
+pdf.text('Émis le '+dFr(doc.date),W-M,29,{align:'right'});
 
 // Badges statut (facture payée)
 if(isFacture&&isPaid){
@@ -5314,14 +5357,17 @@ y+=6;
 const sousHT=lignes.reduce((s,l)=>s+(l.ht||0),0);
 totRow('Sous-total HT',fmtN(sousHT)+' €',false,false);
 
-// Remise
-if(doc.remise>0){
-totRow('Remise','-'+fmtN(doc.remise)+' €',false,false);
+// Remise (montant TTC) → répartie proportionnellement sur HT et TVA
+const brutTTC=lignes.reduce((s,l)=>s+(l.ttc!=null?(+l.ttc||0):(l.ht||0)*(1+(l.tva||0)/100)),0);
+const finalTTC=doc.montantTTCFinal||doc.montantTTC||0;
+const ratioR=brutTTC>0&&finalTTC<brutTTC?finalTTC/brutTTC:1;
+if(ratioR<1){
+totRow('Remise','-'+fmtN(sousHT*(1-ratioR))+' €',false,false);
+totRow('Total HT',fmtN(sousHT*ratioR)+' €',true,false);
 }
-
 // TVA
-const totalTVA=lignes.reduce((s,l)=>s+((l.ht||0)*(l.tva||0)/100),0);
-if(totalTVA>0){
+const totalTVA=lignes.reduce((s,l)=>s+((l.ht||0)*(l.tva||0)/100),0)*ratioR;
+if(totalTVA>0||!COMPANY_EXEMPT()){
 totRow('TVA',fmtN(totalTVA)+' €',false,false);
 }else{
 pdf.setFontSize(7);pdf.setFont('helvetica','italic');pdf.setTextColor(...C.gray);
@@ -5403,15 +5449,15 @@ function toggleAutre(){
 const isAutre=document.getElementById('fp-autre').checked;
 document.getElementById('fp-form-standard').style.display=isAutre?'none':'grid';
 document.getElementById('fp-form-autre').style.display=isAutre?'grid':'none';
-if(isAutre){populateClientSelect('fpa-client');document.getElementById('fpa-date').value=document.getElementById('fp-date').value||new Date().toISOString().split('T')[0];}
+if(isAutre){populateClientSelect('fpa-client');document.getElementById('fpa-date').value=document.getElementById('fp-date').value||localISO();}
 }
 
 // ═══════════════════════════════════════
 // INDISPONIBILITÉS
 // ═══════════════════════════════════════
 function openIndispoModal(){
-document.getElementById('fi-from').value=new Date().toISOString().split('T')[0];
-document.getElementById('fi-to').value=new Date().toISOString().split('T')[0];
+document.getElementById('fi-from').value=localISO();
+document.getElementById('fi-to').value=localISO();
 document.getElementById('fi-motif').value='';
 renderIndispoList();
 om('m-indispo');
@@ -5480,7 +5526,7 @@ ${D.options.length?`<div style="margin-bottom:8px;"><div style="font-size:.7rem;
 <div style="font-size:.7rem;color:var(--text3);">Prix sur mesure</div>
 <input type="number" class="sinput" data-mv="prix-custom" placeholder="0,00" step="0.01" min="0" style="width:100px;padding:7px 9px;font-size:.82rem;" oninput="recalcMultiPrix()">
 <span style="font-size:.7rem;color:var(--text3);">(laisser vide = calculé auto depuis formule+catégorie)</span>
-<div style="margin-left:auto;font-family:'JetBrains Mono';font-size:.85rem;font-weight:700;color:var(--primary);" data-mv="prix">0,00 €</div>
+<div style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:700;color:var(--primary);" data-mv="prix">0,00 €</div>
 </div>`;
 container.appendChild(div);
 }
@@ -5597,7 +5643,7 @@ const firstDay=new Date(fpCalYear,fpCalMonth,1).getDay();
 const daysInMonth=new Date(fpCalYear,fpCalMonth+1,0).getDate();
 const daysInPrev=new Date(fpCalYear,fpCalMonth,0).getDate();
 const offset=(firstDay+6)%7; // Mon=0
-const today=new Date().toISOString().split('T')[0];
+const today=localISO();
 const selected=document.getElementById('fp-date').value;
 let html='';
 // Prev month padding
@@ -5752,7 +5798,7 @@ const maxVCA=villesList.length?villesList[0].ca:1;
 document.getElementById('carte-villes').innerHTML=villesList.length?villesList.map(v=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
 <span style="font-size:.82rem;min-width:180px;font-weight:500;">${v.cp} ${v.ville}</span>
 <div style="flex:1;height:8px;background:var(--bg3);border-radius:4px;"><div style="height:100%;width:${(v.ca/maxVCA*100).toFixed(0)}%;background:var(--primary);border-radius:4px;"></div></div>
-<span style="font-family:'JetBrains Mono';font-size:.82rem;font-weight:600;min-width:80px;text-align:right;">${fmt(v.ca)}</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:600;min-width:80px;text-align:right;">${fmt(v.ca)}</span>
 <span style="font-size:.75rem;color:var(--text3);">${v.clients.length} client(s)</span>
 </div>`).join(''):'<div style="color:var(--text3);font-size:.85rem;padding:12px;">Ajoutez des adresses postales dans les fiches clients pour voir la répartition géographique.</div>';
 
@@ -6997,19 +7043,19 @@ statut:'planifie'
 D.prestations.push(presta);
 
 // 3. Créer la facture automatiquement
-const numFa='FA-'+new Date().toISOString().slice(0,10)+'-'+String(nid(D.factures)).padStart(3,'0');
-const lignes=formuleObj?[{desc:formuleObj.nom,qty:1,pu:formuleObj.prixTTC,tva:0,ht:formuleObj.prixTTC,ttc:formuleObj.prixTTC}]:[];
+const numFa='FA-'+localISO()+'-'+String(nid(D.factures)).padStart(3,'0');
+const lignes=formuleObj?[lineTTC(formuleObj.nom,1,formuleObj.prixTTC,formuleObj.tva)]:[];
 D.factures.push({
 id:nid(D.factures),
 numero:numFa,
-date:new Date().toISOString().split('T')[0],
+date:localISO(),
 reglement:30,
 clientId:cl.id,clientNom:cl.nom,
 objet:formule+' — '+cl.nom,
 lignes,
 prestationId:presta.id,
 remise:0,remiseVal:0,remiseType:'euro',
-montantTTC:formuleObj?.prixTTC||0,
+montantHT:lignes[0]?lignes[0].ht:0,montantTTC:formuleObj?.prixTTC||0,
 statut:isPaid?'payee':'envoyee'
 });
 
@@ -7017,7 +7063,7 @@ statut:isPaid?'payee':'envoyee'
 if(isPaid&&formuleObj){
 D.operations.push({
 id:nid(D.operations),
-date:new Date().toISOString().split('T')[0],
+date:localISO(),
 description:'Paiement en ligne — '+formule+' — '+cl.nom,
 type:'entree',
 montant:formuleObj.prixTTC,
@@ -7301,11 +7347,12 @@ if(!unpaid.length)return;
 let banner=document.getElementById('unpaid-banner');
 if(!banner){
 banner=document.createElement('div');
-banner.id='unpaid-banner';
-banner.style.cssText='position:fixed;top:0;left:230px;right:0;z-index:200;background:linear-gradient(90deg,rgba(245,166,35,.95),rgba(245,120,35,.95));color:#fff;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;font-size:.83rem;backdrop-filter:blur(8px);';
-document.body.appendChild(banner);
+banner.id='unpaid-banner';banner.className='unpaid-banner';
+banner.style.cssText='position:relative;z-index:5;background:linear-gradient(90deg,#f5a623,#f57823);color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;font-size:.83rem;border-radius:10px;margin-bottom:16px;';
+const spacer=document.querySelector('.main .gs-spacer');
+if(spacer)spacer.after(banner);else document.body.appendChild(banner);
 }
-banner.innerHTML=`<div><i data-lucide="alert-triangle" style="width:13px;height:13px;pointer-events:none;"></i>️ <strong>${unpaid.length} facture${unpaid.length>1?'s':''}</strong> impayée${unpaid.length>1?'s':''} depuis plus de 30 jours</div>
+banner.innerHTML=`<div><i data-lucide="alert-triangle" style="width:13px;height:13px;pointer-events:none;"></i> <strong>${unpaid.length} facture${unpaid.length>1?'s':''}</strong> impayée${unpaid.length>1?'s':''} depuis plus de 30 jours</div>
 <div style="display:flex;gap:10px;align-items:center;">
 <button onclick="go('factures')" style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;padding:4px 12px;border-radius:5px;font-size:.78rem;cursor:pointer;font-family:inherit;">Voir les factures</button>
 <button onclick="document.getElementById('unpaid-banner').style.display='none'" style="background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;line-height:1;">×</button>

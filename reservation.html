@@ -180,6 +180,7 @@ transition:all .15s;color:var(--text);
 /* FORM */
 .res-form{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
 .fi{margin-bottom:14px;}
+#zone-info{margin:-6px 0 14px;}
 .fi label{display:block;font-size:.74rem;color:var(--text3);margin-bottom:5px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;}
 .fi input,.fi select,.fi textarea{
 width:100%;padding:10px 13px;
@@ -246,7 +247,7 @@ padding:24px;max-width:560px;width:100%;
 .legal-body{font-size:.8rem;color:var(--text2);line-height:1.8;white-space:pre-wrap;max-height:50vh;overflow-y:auto;}
 
 @media(max-width:500px){
-.fi-row{grid-template-columns:1fr;}
+.fi-row{grid-template-columns:1fr;gap:0;}
 .pay-options{grid-template-columns:1fr;}
 .hours-grid{grid-template-columns:repeat(3,1fr);}
 }
@@ -553,9 +554,10 @@ function renderCalendar(){
 const mois=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 document.getElementById('cal-title').textContent=mois[calMonth]+' '+calYear;
 
+function localISO(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 const today=new Date();today.setHours(0,0,0,0);
 const minDate=new Date(today);minDate.setDate(minDate.getDate()+(config.delai||1));
-const todayStr=today.toISOString().split('T')[0];
+const todayStr=localISO(today);
 
 const busyDates=config.busyDates||[];
 const indispos=config.indispos||[];
